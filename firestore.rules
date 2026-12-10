@@ -1,0 +1,279 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId && request.auth.token.email_verified == true;
+    }
+
+    function hasParentUserDoc(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'handle', 'bio', 'email', 'photoURL',
+          'preferredMoods', 'preferredLanguages', 'autoPlay', 'autoAdvance',
+          'defaultVolume', 'startMuted', 'theme', 'studioPro', 'dataSaver',
+          'audioPreset', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'handle', 'bio', 'email', 'photoURL',
+          'preferredMoods', 'preferredLanguages', 'autoPlay', 'autoAdvance',
+          'defaultVolume', 'startMuted', 'theme', 'studioPro', 'dataSaver',
+          'audioPreset', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == request.auth.uid && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60
+        && data.handle is string && data.handle.size() >= 1 && data.handle.size() <= 40
+        && data.bio is string && data.bio.size() <= 220
+        && data.email is string && data.email.size() <= 160
+        && data.photoURL is string && data.photoURL.size() <= 500
+        && data.preferredMoods is list && data.preferredMoods.size() <= 6
+        && (data.preferredMoods.size() == 0 || data.preferredMoods[0] is string)
+        && data.preferredLanguages is list && data.preferredLanguages.size() <= 16
+        && (data.preferredLanguages.size() == 0 || data.preferredLanguages[0] is string)
+        && data.autoPlay is bool
+        && data.autoAdvance is bool
+        && data.defaultVolume is number && data.defaultVolume >= 0 && data.defaultVolume <= 100
+        && data.startMuted is bool
+        && data.theme is string && (data.theme == 'dark' || data.theme == 'light')
+        && data.studioPro is bool
+        && data.dataSaver is bool
+        && data.audioPreset is string && (
+          data.audioPreset == 'studio'
+          || data.audioPreset == 'vinyl'
+          || data.audioPreset == 'bass'
+          || data.audioPreset == 'vocal'
+        )
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserFriendBackup(data, userId) {
+      return data.keys().hasAll([
+          'ownerUid', 'scopeKey', 'publicId', 'displayName', 'handle',
+          'avatarUrl', 'bio', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'scopeKey', 'publicId', 'displayName', 'handle',
+          'avatarUrl', 'bio', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerUid is string && data.ownerUid == request.auth.uid && data.ownerUid == userId && isValidId(data.ownerUid)
+        && data.scopeKey is string && data.scopeKey.size() >= 1 && data.scopeKey.size() <= 128
+        && data.publicId is string && data.publicId.size() >= 1 && data.publicId.size() <= 80
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60
+        && data.handle is string && data.handle.size() >= 1 && data.handle.size() <= 40
+        && data.avatarUrl is string && data.avatarUrl.size() <= 500
+        && data.bio is string && data.bio.size() <= 220
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserChatMessageBackup(data, userId, messageId) {
+      return data.keys().hasAll([
+          'ownerUid', 'messageId', 'threadKey', 'peerScopeKey', 'fromScopeKey',
+          'toScopeKey', 'senderName', 'senderAvatar', 'text', 'kind',
+          'createdAtIso', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'messageId', 'threadKey', 'peerScopeKey', 'fromScopeKey',
+          'toScopeKey', 'senderName', 'senderAvatar', 'text', 'kind',
+          'createdAtIso', 'createdAt'
+        ])
+        && data.ownerUid is string && data.ownerUid == request.auth.uid && data.ownerUid == userId && isValidId(data.ownerUid)
+        && data.messageId is string && data.messageId == messageId && isValidId(data.messageId)
+        && data.threadKey is string && data.threadKey.size() >= 1 && data.threadKey.size() <= 256
+        && data.peerScopeKey is string && data.peerScopeKey.size() >= 1 && data.peerScopeKey.size() <= 128
+        && data.fromScopeKey is string && data.fromScopeKey.size() >= 1 && data.fromScopeKey.size() <= 128
+        && data.toScopeKey is string && data.toScopeKey.size() >= 1 && data.toScopeKey.size() <= 128
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 60
+        && data.senderAvatar is string && data.senderAvatar.size() <= 500
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 1000
+        && data.kind is string && (data.kind == 'text' || data.kind == 'call')
+        && data.createdAtIso is string && data.createdAtIso.size() >= 1 && data.createdAtIso.size() <= 40
+        && data.createdAt is timestamp;
+    }
+
+    function isValidUserLibraryVault(data, userId) {
+      return data.keys().hasAll([
+          'ownerUid', 'likedTracks', 'savedTracks', 'followedArtists',
+          'playlists', 'history', 'songBioTracks', 'hasSongStatus',
+          'songStatus', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'likedTracks', 'savedTracks', 'followedArtists',
+          'playlists', 'history', 'songBioTracks', 'hasSongStatus',
+          'songStatus', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerUid is string && data.ownerUid == request.auth.uid && data.ownerUid == userId && isValidId(data.ownerUid)
+        && data.likedTracks is list && data.likedTracks.size() <= 200
+        && (data.likedTracks.size() == 0 || data.likedTracks[0] is map)
+        && data.savedTracks is list && data.savedTracks.size() <= 200
+        && (data.savedTracks.size() == 0 || data.savedTracks[0] is map)
+        && data.followedArtists is list && data.followedArtists.size() <= 100
+        && (data.followedArtists.size() == 0 || data.followedArtists[0] is map)
+        && data.playlists is list && data.playlists.size() <= 30
+        && (data.playlists.size() == 0 || data.playlists[0] is map)
+        && data.history is list && data.history.size() <= 100
+        && (data.history.size() == 0 || data.history[0] is map)
+        && data.songBioTracks is list && data.songBioTracks.size() <= 30
+        && (data.songBioTracks.size() == 0 || data.songBioTracks[0] is map)
+        && data.hasSongStatus is bool
+        && data.songStatus is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      // Strictly owner-only read; list denied to isolate PII
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'handle', 'bio', 'email', 'photoURL',
+            'preferredMoods', 'preferredLanguages', 'autoPlay', 'autoAdvance',
+            'defaultVolume', 'startMuted', 'theme', 'studioPro', 'dataSaver',
+            'audioPreset', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+
+      // Durable Friend List Subcollection (Master Gate: requires existing parent user doc)
+      match /friends/{friendId} {
+        allow get: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(friendId)
+          && hasParentUserDoc(userId);
+
+        allow list: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && existing().ownerUid == request.auth.uid
+          && hasParentUserDoc(userId);
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(friendId)
+          && isValidUserFriendBackup(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentUserDoc(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(friendId)
+          && isValidUserFriendBackup(incoming(), userId)
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().scopeKey == existing().scopeKey
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'publicId', 'displayName', 'handle', 'avatarUrl', 'bio', 'updatedAt'
+          ])
+          && hasParentUserDoc(userId);
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(friendId)
+          && hasParentUserDoc(userId);
+      }
+
+      // Durable Direct Message History Subcollection (Immutable messages)
+      match /chatMessages/{messageId} {
+        allow get: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(messageId)
+          && hasParentUserDoc(userId);
+
+        allow list: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && existing().ownerUid == request.auth.uid
+          && hasParentUserDoc(userId);
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(messageId)
+          && isValidUserChatMessageBackup(incoming(), userId, messageId)
+          && incoming().createdAt == request.time
+          && hasParentUserDoc(userId);
+
+        allow update: if false;
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(messageId)
+          && hasParentUserDoc(userId);
+      }
+
+      // Durable User Library Vault (likes, saves, followed artists, playlists, history, song bio, status)
+      match /vault/{vaultId} {
+        allow get: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && vaultId == 'library'
+          && hasParentUserDoc(userId);
+
+        allow list: if false;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && vaultId == 'library'
+          && isValidUserLibraryVault(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentUserDoc(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && vaultId == 'library'
+          && isValidUserLibraryVault(incoming(), userId)
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'likedTracks', 'savedTracks', 'followedArtists', 'playlists',
+            'history', 'songBioTracks', 'hasSongStatus', 'songStatus', 'updatedAt'
+          ])
+          && hasParentUserDoc(userId);
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && vaultId == 'library'
+          && hasParentUserDoc(userId);
+      }
+    }
+  }
+}

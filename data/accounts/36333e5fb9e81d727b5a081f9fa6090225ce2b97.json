@@ -1,0 +1,128 @@
+{
+  "likedTracks": [],
+  "savedTracks": [],
+  "downloadedTracks": [
+    {
+      "videoId": "BHT3tpUF0es",
+      "title": "Marathi x Hindi Lofi Mixtape | Malhar | Study/Sleep/Chill/Relax And Enjoy ❤  ☕ 💫",
+      "artist": "Malhar_Music",
+      "thumbnail": "https://i.ytimg.com/vi/BHT3tpUF0es/hqdefault.jpg",
+      "duration": "27:55",
+      "viewCount": "1.4M",
+      "likeCount": 5847,
+      "genre": "Morning Melody",
+      "language": "Punjabi",
+      "isUploaded": false,
+      "offlineReady": true,
+      "downloadedAt": "2026-12-09T01:13:46.430Z",
+      "offlineAudioSize": 1021001,
+      "offlineFullAudio": false
+    }
+  ],
+  "uploadedTracks": [],
+  "cutoutTracks": [
+    {
+      "videoId": "cutout-db535380-8bcf-48b5-9249-78b575db16b6",
+      "sourceVideoId": "tGr6lo3DPN0",
+      "title": "Marathi X Hindi X English (TRIO MASHUP) LOFI || TJ 18 Beatz (Instrumental)",
+      "artist": "TEJAS 18",
+      "thumbnail": "https://i.ytimg.com/vi/tGr6lo3DPN0/hqdefault.jpg",
+      "duration": "0:30",
+      "genre": "Cutout Music",
+      "language": "Punjabi",
+      "audioUrl": "/api/cutouts/db535380-8bcf-48b5-9249-78b575db16b6.mp3",
+      "isCutout": true,
+      "fileSizeBytes": 720114,
+      "cutoutAt": "2026-12-09T01:27:33.641Z",
+      "publishedAt": "2026-12-09T01:27:33.641Z"
+    }
+  ],
+  "history": [
+    {
+      "videoId": "tGr6lo3DPN0",
+      "title": "Marathi X Hindi X English (TRIO MASHUP) LOFI || TJ 18 Beatz",
+      "artist": "TEJAS 18",
+      "thumbnail": "https://i.ytimg.com/vi/tGr6lo3DPN0/hqdefault.jpg",
+      "duration": "5:35",
+      "viewCount": "3.2M",
+      "likeCount": 3948,
+      "genre": "Morning Melody",
+      "language": "Punjabi",
+      "isUploaded": false,
+      "isCutout": false,
+      "playedAt": "2026-12-09T01:26:53.614Z",
+      "playedDay": "2026-12-09"
+    }
+  ],
+  "playlists": [],
+  "songBioTracks": [],
+  "songStatus": null,
+  "followedArtists": [],
+  "comments": {},
+  "profile": {
+    "name": "Guest Account",
+    "handle": "@guest_446z4e",
+    "bio": "Listening in guest mode. Sign in with Google or Password to sync your profile and preferences.",
+    "preferredMoods": [
+      "chill",
+      "lofi",
+      "party"
+    ],
+    "preferredLanguages": [
+      "Hindi",
+      "Bengali",
+      "English",
+      "Punjabi",
+      "Telugu",
+      "Marathi"
+    ]
+  },
+  "settings": {
+    "autoPlay": false,
+    "autoAdvance": true,
+    "defaultVolume": 80,
+    "startMuted": false,
+    "theme": "dark",
+    "studioPro": false,
+    "dataSaver": false,
+    "audioPreset": "studio"
+  },
+  "signals": {
+    "searchCounts": {},
+    "sharedTracks": [
+      {
+        "videoId": "A3NTY8AjzK8",
+        "title": "Bollywood Sukoon Mix | Non-Stop Soothing Songs | Slow Hindi Songs | T-Series",
+        "artist": "T-Series",
+        "genre": "Morning Acoustic",
+        "language": "Hindi",
+        "count": 1,
+        "lastSharedAt": "2026-12-09T01:33:33.765Z"
+      }
+    ],
+    "artistViews": {
+      "tejas 18": {
+        "name": "TEJAS 18",
+        "views": 1,
+        "lastViewedAt": "2026-12-09T01:26:54.544Z"
+      },
+      "t-series": {
+        "name": "T-Series",
+        "views": 1,
+        "lastViewedAt": "2026-12-09T01:33:33.765Z"
+      }
+    }
+  },
+  "personalization": {
+    "enabled": true,
+    "searchWeight": 80,
+    "likeWeight": 90,
+    "shareWeight": 75,
+    "saveWeight": 80,
+    "artistViewWeight": 85,
+    "discoveryRatio": 30,
+    "boostedTerms": [],
+    "timeOfDayEnabled": true,
+    "timeOfDayMode": "auto"
+  }
+}

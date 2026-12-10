@@ -1,6 +1,6 @@
 {
   "name": "RECO V2",
   "description": "Vertical-feed music discovery platform powered by the YouTube Data API v3.",
-  "requestFramePermissions": [],
+  "requestFramePermissions": ["microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

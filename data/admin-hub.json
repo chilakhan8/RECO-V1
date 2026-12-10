@@ -1,0 +1,29 @@
+{
+  "maintenance": {
+    "enabled": false,
+    "message": "We are performing scheduled upgrades to improve your RECO Pro experience. Thank you for your patience.",
+    "startedAt": null,
+    "endsAt": null
+  },
+  "suspensions": {},
+  "warnings": [],
+  "helpThreads": {
+    "guest:ephemeral": {
+      "messages": [
+        {
+          "id": "help-1796808639712-c9d12931",
+          "threadScopeKey": "guest:ephemeral",
+          "from": "user",
+          "senderName": "Guest Account",
+          "text": "Smoke test support SMS",
+          "createdAt": "2026-12-09T09:30:39.712Z"
+        }
+      ],
+      "unreadForAdmin": 1,
+      "unreadForUser": 0
+    }
+  },
+  "adminSongs": [],
+  "songModeration": {},
+  "nextSongId": 144
+}

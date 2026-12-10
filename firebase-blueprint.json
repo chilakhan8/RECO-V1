@@ -1,0 +1,324 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private authenticated user profile and RECO V2 playback preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 220
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "preferredMoods": {
+          "type": "array"
+        },
+        "preferredLanguages": {
+          "type": "array"
+        },
+        "autoPlay": {
+          "type": "boolean"
+        },
+        "autoAdvance": {
+          "type": "boolean"
+        },
+        "defaultVolume": {
+          "type": "number"
+        },
+        "startMuted": {
+          "type": "boolean"
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["dark", "light"]
+        },
+        "studioPro": {
+          "type": "boolean"
+        },
+        "dataSaver": {
+          "type": "boolean"
+        },
+        "audioPreset": {
+          "type": "string",
+          "enum": ["studio", "vinyl", "bass", "vocal"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "handle",
+        "bio",
+        "email",
+        "photoURL",
+        "preferredMoods",
+        "preferredLanguages",
+        "autoPlay",
+        "autoAdvance",
+        "defaultVolume",
+        "startMuted",
+        "theme",
+        "studioPro",
+        "dataSaver",
+        "audioPreset",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserFriendBackup": {
+      "title": "UserFriendBackup",
+      "description": "Durable owner-isolated friend record preserved across UI updates and re-publishes.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "scopeKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "publicId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 220
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "scopeKey",
+        "publicId",
+        "displayName",
+        "handle",
+        "avatarUrl",
+        "bio",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserChatMessageBackup": {
+      "title": "UserChatMessageBackup",
+      "description": "Durable owner-isolated direct message record preserved across UI updates and re-publishes.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "messageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "threadKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "peerScopeKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "fromScopeKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "toScopeKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "senderAvatar": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["text", "call"]
+        },
+        "createdAtIso": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "messageId",
+        "threadKey",
+        "peerScopeKey",
+        "fromScopeKey",
+        "toScopeKey",
+        "senderName",
+        "senderAvatar",
+        "text",
+        "kind",
+        "createdAtIso",
+        "createdAt"
+      ]
+    },
+    "UserLibraryVault": {
+      "title": "UserLibraryVault",
+      "description": "Durable owner-isolated music library snapshot (likes, saves, artists, playlists, history, song bio, song status).",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "likedTracks": {
+          "type": "array"
+        },
+        "savedTracks": {
+          "type": "array"
+        },
+        "followedArtists": {
+          "type": "array"
+        },
+        "playlists": {
+          "type": "array"
+        },
+        "history": {
+          "type": "array"
+        },
+        "songBioTracks": {
+          "type": "array"
+        },
+        "hasSongStatus": {
+          "type": "boolean"
+        },
+        "songStatus": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "likedTracks",
+        "savedTracks",
+        "followedArtists",
+        "playlists",
+        "history",
+        "songBioTracks",
+        "hasSongStatus",
+        "songStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserAccount"
+      },
+      "description": "Owner-isolated user profile and RECO V2 settings document keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/friends/{friendId}": {
+      "schema": {
+        "$ref": "#/entities/UserFriendBackup"
+      },
+      "description": "Owner-isolated durable friend list subcollection."
+    },
+    "/users/{userId}/chatMessages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/UserChatMessageBackup"
+      },
+      "description": "Owner-isolated durable direct message history subcollection."
+    },
+    "/users/{userId}/vault/{vaultId}": {
+      "schema": {
+        "$ref": "#/entities/UserLibraryVault"
+      },
+      "description": "Owner-isolated durable user music library snapshot (vaultId = library)."
+    }
+  }
+}

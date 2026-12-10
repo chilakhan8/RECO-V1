@@ -1,0 +1,58 @@
+{
+  "likedTracks": [],
+  "savedTracks": [],
+  "downloadedTracks": [],
+  "uploadedTracks": [],
+  "cutoutTracks": [],
+  "history": [],
+  "playlists": [],
+  "songBioTracks": [],
+  "songStatus": null,
+  "followedArtists": [],
+  "comments": {},
+  "profile": {
+    "name": "Guest Account",
+    "handle": "@guest_std001",
+    "bio": "Listening in guest mode. Sign in with Google or Password to sync your profile and preferences.",
+    "preferredMoods": [
+      "chill",
+      "lofi",
+      "party"
+    ],
+    "preferredLanguages": [
+      "Hindi",
+      "Bengali",
+      "English",
+      "Punjabi",
+      "Telugu",
+      "Marathi"
+    ]
+  },
+  "settings": {
+    "autoPlay": false,
+    "autoAdvance": true,
+    "defaultVolume": 80,
+    "startMuted": false,
+    "theme": "dark",
+    "studioPro": false,
+    "dataSaver": false,
+    "audioPreset": "studio"
+  },
+  "signals": {
+    "searchCounts": {},
+    "sharedTracks": [],
+    "artistViews": {}
+  },
+  "personalization": {
+    "enabled": true,
+    "searchWeight": 80,
+    "likeWeight": 90,
+    "shareWeight": 75,
+    "saveWeight": 80,
+    "artistViewWeight": 85,
+    "discoveryRatio": 30,
+    "boostedTerms": [],
+    "timeOfDayEnabled": true,
+    "timeOfDayMode": "auto"
+  }
+}

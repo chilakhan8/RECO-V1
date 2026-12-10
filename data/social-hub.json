@@ -1,0 +1,151 @@
+{
+  "directory": {
+    "user:IvGNnArIzEfZS3qd03woe0yrHVj2": {
+      "scopeKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2",
+      "publicId": "RECO-U-EY8WFU",
+      "uid": "IvGNnArIzEfZS3qd03woe0yrHVj2",
+      "accountId": "RECO-U-EY8WFU",
+      "displayName": "Anubhav Pramanik",
+      "handle": "@anubhavpramanik",
+      "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocLlzL2r2nb3WvoNUsT-XWdkIDclHhzwluy2ko2GYjo8Z35A2g=s96-c",
+      "bio": "",
+      "lastSeenAt": "2026-12-09T12:25:07.047Z",
+      "songBioTracks": [],
+      "songStatus": null,
+      "followedArtists": [],
+      "email": "anubhavpramanik6@gmail.com"
+    },
+    "guest:RECO-G-446Z4E": {
+      "scopeKey": "guest:RECO-G-446Z4E",
+      "publicId": "RECO-G-446Z4E",
+      "uid": "RECO-G-446Z4E",
+      "displayName": "Guest Account",
+      "handle": "@guest_446z4e",
+      "avatarUrl": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80",
+      "bio": "Listening in guest mode. Sign in with Google or Password to sync your profile and preferences.",
+      "lastSeenAt": "2026-12-09T09:17:21.506Z",
+      "songBioTracks": [],
+      "songStatus": null,
+      "followedArtists": []
+    },
+    "guest:RECO-G-FEAT01": {
+      "scopeKey": "guest:RECO-G-FEAT01",
+      "publicId": "RECO-G-FEAT01",
+      "uid": "RECO-G-FEAT01",
+      "displayName": "Guest Account",
+      "handle": "@guest_feat01",
+      "avatarUrl": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80",
+      "bio": "Listening in guest mode. Sign in with Google or Password to sync your profile and preferences.",
+      "lastSeenAt": "2026-12-09T08:17:42.001Z",
+      "songBioTracks": [],
+      "songStatus": null,
+      "followedArtists": []
+    },
+    "guest:RECO-G-FEAT02": {
+      "scopeKey": "guest:RECO-G-FEAT02",
+      "publicId": "RECO-G-FEAT02",
+      "uid": "RECO-G-FEAT02",
+      "displayName": "Guest Account",
+      "handle": "@guest_feat02",
+      "avatarUrl": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80",
+      "bio": "Listening in guest mode. Sign in with Google or Password to sync your profile and preferences.",
+      "lastSeenAt": "2026-12-09T08:17:42.000Z",
+      "songBioTracks": [],
+      "songStatus": null,
+      "followedArtists": []
+    },
+    "guest:RECO-G-FEAT03": {
+      "scopeKey": "guest:RECO-G-FEAT03",
+      "publicId": "RECO-G-FEAT03",
+      "uid": "RECO-G-FEAT03",
+      "displayName": "Guest Account",
+      "handle": "@guest_feat03",
+      "avatarUrl": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80",
+      "bio": "Listening in guest mode. Sign in with Google or Password to sync your profile and preferences.",
+      "lastSeenAt": "2026-12-09T08:17:53.072Z",
+      "songBioTracks": [],
+      "songStatus": null,
+      "followedArtists": []
+    },
+    "guest:RECO-G-CLS003": {
+      "scopeKey": "guest:RECO-G-CLS003",
+      "publicId": "RECO-G-CLS003",
+      "uid": "RECO-G-CLS003",
+      "displayName": "Guest Account",
+      "handle": "@guest_cls003",
+      "avatarUrl": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80",
+      "bio": "Listening in guest mode. Sign in with Google or Password to sync your profile and preferences.",
+      "lastSeenAt": "2026-12-09T08:37:54.983Z",
+      "songBioTracks": [],
+      "songStatus": null,
+      "followedArtists": []
+    },
+    "guest:RECO-G-CLS002": {
+      "scopeKey": "guest:RECO-G-CLS002",
+      "publicId": "RECO-G-CLS002",
+      "uid": "RECO-G-CLS002",
+      "displayName": "Guest Account",
+      "handle": "@guest_cls002",
+      "avatarUrl": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80",
+      "bio": "Listening in guest mode. Sign in with Google or Password to sync your profile and preferences.",
+      "lastSeenAt": "2026-12-09T08:37:54.983Z",
+      "songBioTracks": [],
+      "songStatus": null,
+      "followedArtists": []
+    },
+    "guest:RECO-G-CLS001": {
+      "scopeKey": "guest:RECO-G-CLS001",
+      "publicId": "RECO-G-CLS001",
+      "uid": "RECO-G-CLS001",
+      "displayName": "Guest Account",
+      "handle": "@guest_cls001",
+      "avatarUrl": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80",
+      "bio": "Listening in guest mode. Sign in with Google or Password to sync your profile and preferences.",
+      "lastSeenAt": "2026-12-09T08:37:54.982Z",
+      "songBioTracks": [],
+      "songStatus": null,
+      "followedArtists": []
+    }
+  },
+  "friends": {},
+  "dms": {
+    "guest:RECO-G-FEAT02::guest:RECO-G-FEAT03": [
+      {
+        "id": "calllog-1796804261586-3da0e8c2",
+        "threadKey": "guest:RECO-G-FEAT02::guest:RECO-G-FEAT03",
+        "fromScopeKey": "guest:RECO-G-FEAT03",
+        "toScopeKey": "guest:RECO-G-FEAT02",
+        "senderName": "Carol Friend",
+        "senderAvatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80",
+        "text": "Voice call · Declined",
+        "createdAt": "2026-12-09T08:17:41.586Z",
+        "kind": "call",
+        "callMeta": {
+          "callId": "call-1796804261585-393f4ea0",
+          "mode": "voice",
+          "outcome": "declined",
+          "durationSec": 0
+        }
+      }
+    ],
+    "guest:RECO-G-FEAT01::guest:RECO-G-FEAT02": [
+      {
+        "id": "calllog-1796804261590-721d4709",
+        "threadKey": "guest:RECO-G-FEAT01::guest:RECO-G-FEAT02",
+        "fromScopeKey": "guest:RECO-G-FEAT01",
+        "toScopeKey": "guest:RECO-G-FEAT02",
+        "senderName": "Guest Account",
+        "senderAvatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80",
+        "text": "Video call · 1s",
+        "createdAt": "2026-12-09T08:17:41.590Z",
+        "kind": "call",
+        "callMeta": {
+          "callId": "call-1796804261583-67382f7e",
+          "mode": "video",
+          "outcome": "completed",
+          "durationSec": 1
+        }
+      }
+    ]
+  }
+}
