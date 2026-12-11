@@ -9,9 +9,13 @@
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "cap:android:prepare": "npm run build && (test -d android || npx cap add android) && npx cap sync android && node scripts/apply-android-native.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/cli": "^9.1.1",
+    "@capacitor/core": "^9.1.1",
     "@google/genai": "^3.7.0",
     "dotenv": "^17.2.3",
     "express": "^4.21.2",

@@ -2280,6 +2280,56 @@ export default function App() {
     onNotify: notify,
   });
 
+  const isOwnerUser = Boolean(
+    social.systemStatus.isOwner ||
+      (authUser?.emailVerified &&
+        authUser?.email?.trim().toLowerCase() === 'anubhavpramanik6@gmail.com')
+  );
+  const isAccountSuspended = !isOwnerUser && Boolean(social.systemStatus.suspension);
+  const isMaintenanceBlocked =
+    !isOwnerUser && !isAccountSuspended && Boolean(social.systemStatus.maintenance.enabled);
+  const isPlaybackBlocked =
+    !authResolved ||
+    !social.systemStatusResolved ||
+    showOnboarding ||
+    isAccountSuspended ||
+    isMaintenanceBlocked;
+
+  // Immediately stop any active feed music, Live Room, voice/video call, status preview, or stray audio
+  // whenever the user is on the first-time login page, suspended, or blocked by maintenance mode.
+  useEffect(() => {
+    if (!isPlaybackBlocked) return;
+    setExternalPauseSeq((n) => n + 1);
+    setStatusPickerTrack(null);
+    if (showOnboarding || isAccountSuspended || isMaintenanceBlocked) {
+      if (social.activeRoom) {
+        void social.exitRoom();
+      }
+      if (social.voiceCall) {
+        social.declineOrEndVoiceCall();
+      }
+    }
+    try {
+      document.querySelectorAll('audio, video').forEach((el) => {
+        const media = el as HTMLMediaElement;
+        if (!media.paused) {
+          media.pause();
+        }
+      });
+    } catch {
+      // ignore DOM media pause errors
+    }
+  }, [
+    isPlaybackBlocked,
+    showOnboarding,
+    isAccountSuspended,
+    isMaintenanceBlocked,
+    social.activeRoom,
+    social.voiceCall,
+    social.exitRoom,
+    social.declineOrEndVoiceCall,
+  ]);
+
   const activeCallRef = useRef(social.voiceCall);
   activeCallRef.current = social.voiceCall;
   const setCallMinimizedRef = useRef(social.setCallMinimized);
@@ -2503,13 +2553,12 @@ export default function App() {
       <main className="relative pt-14 pb-14 min-h-dvh">
         {/* Always keep VerticalFeed mounted so active YouTube/audio playback never stops when switching tabs */}
         <VerticalFeed
-          isVisible={activeTab === 'home' && !activeSearchTerm && authResolved && !showOnboarding}
+          isVisible={activeTab === 'home' && !activeSearchTerm && !isPlaybackBlocked}
           suppressMiniPlayer={Boolean(
-            (activeTab === 'chat' && !activeSearchTerm && social.activeRoom) ||
-              !authResolved ||
-              showOnboarding
+            (activeTab === 'chat' && !activeSearchTerm && social.activeRoom) || isPlaybackBlocked
           )}
-          suspendMediaSession={Boolean(social.voiceCall || social.activeRoom)}
+          suspendMediaSession={Boolean(social.voiceCall || social.activeRoom || isPlaybackBlocked)}
+          playbackBlocked={isPlaybackBlocked}
           onMiniPlayerVisibleChange={setMiniPlayerVisible}
           onReturnHome={() => handleTabSelect('home')}
           tracks={feedTracks}
@@ -2565,6 +2614,7 @@ export default function App() {
               groupMessages={social.groupMessages}
               activeRoom={social.activeRoom}
               hasActiveCall={Boolean(social.voiceCall)}
+              playbackBlocked={isPlaybackBlocked}
               roomInvites={social.roomInvites}
               onRefreshFriends={social.refreshFriends}
               onToggleFriend={social.toggleFriend}
@@ -2692,7 +2742,9 @@ export default function App() {
                 signals={appState.signals}
                 songBioTracks={appState.songBioTracks}
                 songStatus={appState.songStatus}
-                suspendStatusPlayback={Boolean(statusPickerTrack || social.voiceCall || social.activeRoom)}
+                suspendStatusPlayback={Boolean(
+                  statusPickerTrack || social.voiceCall || social.activeRoom || isPlaybackBlocked
+                )}
                 suggestedSongs={suggestedSongsForBio}
                 stats={{
                   liked: appState.likedTracks.length,
@@ -2770,7 +2822,7 @@ export default function App() {
       <LiveCustomUiLayer
         customUi={social.systemStatus.customUi}
         activeTab={activeTab}
-        hidden={Boolean(authResolved && showOnboarding)}
+        hidden={Boolean(isPlaybackBlocked)}
         hasBottomMiniPlayer={miniPlayerVisible}
         hasBackgroundRoomPill={hasBackgroundRoomPill}
         onNavigateTab={handleTabSelect}
@@ -2886,7 +2938,7 @@ export default function App() {
       />
 
       <StatusClipModal
-        track={statusPickerTrack}
+        track={isPlaybackBlocked ? null : statusPickerTrack}
         currentStatus={appState.songStatus}
         defaultVolume={appState.settings.defaultVolume}
         onBeforePreviewPlay={handlePausePlayback}
@@ -2978,7 +3030,7 @@ export default function App() {
 
       {/* Explicit Startup Background Audio & Notification Permission Prompt */}
       <BackgroundAudioPermissionPrompt
-        ready={authResolved && !showOnboarding}
+        ready={!isPlaybackBlocked}
         onNotify={notify}
       />
 

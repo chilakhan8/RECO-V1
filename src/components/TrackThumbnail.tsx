@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Music2 } from 'lucide-react';
 
 interface TrackThumbnailProps {
@@ -7,7 +7,11 @@ interface TrackThumbnailProps {
   className?: string;
 }
 
-export function TrackThumbnail({ src, alt, className = 'w-full h-full object-cover' }: TrackThumbnailProps) {
+export const TrackThumbnail = React.memo(function TrackThumbnail({
+  src,
+  alt,
+  className = 'w-full h-full object-cover',
+}: TrackThumbnailProps) {
   const [failed, setFailed] = useState(false);
 
   if (failed || !src) {
@@ -27,8 +31,9 @@ export function TrackThumbnail({ src, alt, className = 'w-full h-full object-cov
       alt={alt}
       referrerPolicy="no-referrer"
       loading="lazy"
+      decoding="async"
       onError={() => setFailed(true)}
       className={className}
     />
   );
-}
+});

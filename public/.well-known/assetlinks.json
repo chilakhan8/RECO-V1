@@ -8,5 +8,25 @@
         "63:52:2C:33:11:12:86:F7:DB:CF:D2:F4:DC:D4:7B:DC:6F:01:A5:7E:54:E2:14:A4:7A:52:EF:CD:23:A9:E3:74"
       ]
     }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "studio.ai.reco_pro.twa",
+      "sha256_cert_fingerprints": [
+        "63:52:2C:33:11:12:86:F7:DB:CF:D2:F4:DC:D4:7B:DC:6F:01:A5:7E:54:E2:14:A4:7A:52:EF:CD:23:A9:E3:74"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "studio.ai.recopro.twa",
+      "sha256_cert_fingerprints": [
+        "63:52:2C:33:11:12:86:F7:DB:CF:D2:F4:DC:D4:7B:DC:6F:01:A5:7E:54:E2:14:A4:7A:52:EF:CD:23:A9:E3:74"
+      ]
+    }
   }
 ]

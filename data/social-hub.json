@@ -2,18 +2,168 @@
   "directory": {
     "user:IvGNnArIzEfZS3qd03woe0yrHVj2": {
       "scopeKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2",
-      "publicId": "RECO-U-EY8WFU",
+      "publicId": "RECO-U-99YRZH",
       "uid": "IvGNnArIzEfZS3qd03woe0yrHVj2",
-      "accountId": "RECO-U-EY8WFU",
+      "accountId": "RECO-U-99YRZH",
       "displayName": "Anubhav Pramanik",
       "handle": "@anubhavpramanik",
       "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocLlzL2r2nb3WvoNUsT-XWdkIDclHhzwluy2ko2GYjo8Z35A2g=s96-c",
       "bio": "",
-      "lastSeenAt": "2026-12-09T12:25:07.047Z",
-      "songBioTracks": [],
-      "songStatus": null,
-      "followedArtists": [],
-      "email": "anubhavpramanik6@gmail.com"
+      "lastSeenAt": "2026-12-10T16:21:20.329Z",
+      "songBioTracks": [
+        {
+          "videoId": "0IfuDA1edcE",
+          "title": "Perfect Morrning | Happy songs to start your day | Best Indie/Pop/Folk/Acoustic Playlist",
+          "artist": "Indie Melody",
+          "thumbnail": "https://i.ytimg.com/vi/0IfuDA1edcE/hqdefault.jpg",
+          "duration": "2:04:25",
+          "genre": "Afternoon Bangla",
+          "language": "Bengali",
+          "isUploaded": false,
+          "isCutout": false
+        },
+        {
+          "videoId": "kzBHgvz0yic",
+          "title": "Party Time Hits - Audio Jukebox | Non-Stop Party Songs | Tamil Dance Hits | New Year Party Songs",
+          "artist": "Sony Music South",
+          "thumbnail": "https://i.ytimg.com/vi/kzBHgvz0yic/hqdefault.jpg",
+          "duration": "1:28:52",
+          "isUploaded": false,
+          "isCutout": false
+        },
+        {
+          "videoId": "mQBHrSXhkZc",
+          "title": "FUERZA REGIDA X CALLE 24 - PARA QUE REGRESES (LIVE SESSION)",
+          "artist": "FUERZA REGIDA",
+          "thumbnail": "https://i.ytimg.com/vi/mQBHrSXhkZc/hqdefault.jpg",
+          "duration": "3:45",
+          "isUploaded": false,
+          "isCutout": false
+        },
+        {
+          "videoId": "f37cPc9OALc",
+          "title": "Barsaat | Banjaare | New Haryanvi Song | Heart breaking | Sad song | Lyrics",
+          "artist": "Midnight Frequency",
+          "thumbnail": "https://i.ytimg.com/vi/f37cPc9OALc/hqdefault.jpg",
+          "duration": "3:04",
+          "isUploaded": false,
+          "isCutout": false
+        }
+      ],
+      "songStatus": {
+        "track": {
+          "videoId": "kNgmj5ewrFA",
+          "title": "Acoustic Chill 2024 • Soft Indie Folk Playlist, Vol 4 (50 tracks)",
+          "artist": "Indie Folk Central 2026",
+          "thumbnail": "https://i.ytimg.com/vi/kNgmj5ewrFA/hqdefault.jpg",
+          "duration": "2:48:15",
+          "genre": "Afternoon Bangla",
+          "language": "Bengali",
+          "isUploaded": false,
+          "isCutout": false
+        },
+        "startSec": 0,
+        "endSec": 30,
+        "label": "Intro Hook",
+        "setAt": "2026-12-09T09:56:37.909Z"
+      },
+      "followedArtists": [
+        {
+          "id": "artist-sonu-nigam",
+          "name": "Sonu Nigam",
+          "genre": "Hindi, Bengali & Kannada",
+          "country": "India",
+          "language": "Hindi",
+          "monthlyLabel": "Timeless Vocalist",
+          "query": "Sonu Nigam official hit songs video",
+          "sampleVideoId": "Umqb9KENgmk",
+          "accentHex": "#CA8A04",
+          "avatarUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Sonu_Nigam123.jpg/330px-Sonu_Nigam123.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "artist-karan-aujla",
+          "name": "Karan Aujla",
+          "genre": "Punjabi Hip-Hop",
+          "country": "India",
+          "language": "Punjabi",
+          "monthlyLabel": "Chart Topper",
+          "query": "Karan Aujla official music video",
+          "sampleVideoId": "JgDNFQ2RaLQ",
+          "accentHex": "#F59E0B",
+          "avatarUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Karan_Aujla_2020.jpg/330px-Karan_Aujla_2020.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "artist-diljit",
+          "name": "Diljit Dosanjh",
+          "genre": "Punjabi Pop",
+          "country": "India",
+          "language": "Punjabi",
+          "monthlyLabel": "Global Arena Act",
+          "query": "Diljit Dosanjh official music video",
+          "sampleVideoId": "d2ofxg8pSYQ",
+          "accentHex": "#DC2626",
+          "avatarUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Diljit_Dosanjh.jpg/330px-Diljit_Dosanjh.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "artist-pritam",
+          "name": "Pritam",
+          "genre": "Bollywood Composer",
+          "country": "India",
+          "language": "Hindi",
+          "monthlyLabel": "Hitmaker Composer",
+          "query": "Pritam hit songs official video",
+          "sampleVideoId": "BddP6PYo2gs",
+          "accentHex": "#EA580C"
+        },
+        {
+          "id": "artist-rupam-islam",
+          "name": "Rupam Islam",
+          "genre": "Bangla Rock (Fossils)",
+          "country": "India",
+          "language": "Bengali",
+          "monthlyLabel": "Bangla Rock Pioneer",
+          "query": "Rupam Islam Fossils official Bengali song",
+          "sampleVideoId": "1F3hm6MfR1k",
+          "accentHex": "#DC2626",
+          "avatarUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Rupam_Islam_-_Kolkata_2014-02-09_8710.JPG/330px-Rupam_Islam_-_Kolkata_2014-02-09_8710.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "artist-anupam-roy",
+          "name": "Anupam Roy",
+          "genre": "Bangla Indie & Film",
+          "country": "India",
+          "language": "Bengali",
+          "monthlyLabel": "Kolkata Songwriter",
+          "query": "Anupam Roy official Bengali song",
+          "sampleVideoId": "T8J2n9J1L9Y",
+          "accentHex": "#D97706",
+          "avatarUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Anupam_Roy_at_home.jpg/330px-Anupam_Roy_at_home.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "artist-shreya",
+          "name": "Shreya Ghoshal",
+          "genre": "Playback & Classical",
+          "country": "India",
+          "language": "Hindi",
+          "monthlyLabel": "Multilingual Legend",
+          "query": "Shreya Ghoshal official music video",
+          "sampleVideoId": "6MgsQWymvIE",
+          "accentHex": "#E11D48",
+          "avatarUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Shreya_Ghoshal_Behindwoods_Gold_Icons_Awards_2023_%28cropped%29.jpg/330px-Shreya_Ghoshal_Behindwoods_Gold_Icons_Awards_2023_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "artist-arijit",
+          "name": "Arijit Singh",
+          "genre": "Hindi & Bangla Soul",
+          "country": "India",
+          "language": "Hindi",
+          "monthlyLabel": "South Asia Icon",
+          "query": "Arijit Singh official song video",
+          "sampleVideoId": "BddP6PYo2gs",
+          "accentHex": "#FF3B5C",
+          "avatarUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Arijit_singh_in_2026.jpg/330px-Arijit_singh_in_2026.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        }
+      ]
     },
     "guest:RECO-G-446Z4E": {
       "scopeKey": "guest:RECO-G-446Z4E",
@@ -105,9 +255,97 @@
       "songBioTracks": [],
       "songStatus": null,
       "followedArtists": []
+    },
+    "user:fGSdDegj5JgQkbpm9SiTvf7SHgi1": {
+      "scopeKey": "user:fGSdDegj5JgQkbpm9SiTvf7SHgi1",
+      "publicId": "RECO-U-JKNB2Q",
+      "uid": "fGSdDegj5JgQkbpm9SiTvf7SHgi1",
+      "displayName": "Ayan Bar",
+      "handle": "@ayanbar",
+      "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocJ5t2ovFMrcnNNi_AEYvAstDBJTfjuoU16k_Kv6xnRd93Ib=s96-c",
+      "bio": "",
+      "lastSeenAt": "2026-12-10T14:31:08.750Z",
+      "songBioTracks": [],
+      "songStatus": null,
+      "followedArtists": []
+    },
+    "user:AJNP2AolOkOjjtKpw8rsDjzjrjD3": {
+      "scopeKey": "user:AJNP2AolOkOjjtKpw8rsDjzjrjD3",
+      "publicId": "RECO-U-AX4YGK",
+      "uid": "AJNP2AolOkOjjtKpw8rsDjzjrjD3",
+      "displayName": "Bangal Pola",
+      "handle": "@bangalpola",
+      "avatarUrl": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80",
+      "bio": "",
+      "lastSeenAt": "2026-12-10T14:31:09.545Z",
+      "songBioTracks": [],
+      "songStatus": null,
+      "followedArtists": []
+    },
+    "guest:RECO-G-XQNJSQ": {
+      "scopeKey": "guest:RECO-G-XQNJSQ",
+      "publicId": "RECO-G-XQNJSQ",
+      "uid": "guest:RECO-G-XQNJSQ",
+      "displayName": "Guest Account",
+      "handle": "@guest_xqnjsq",
+      "avatarUrl": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80",
+      "bio": "Listening in guest mode. Sign in with Google or Password to sync your profile and preferences.",
+      "lastSeenAt": "2026-12-10T14:31:10.206Z",
+      "songBioTracks": [],
+      "songStatus": null,
+      "followedArtists": []
+    },
+    "user:zbaUsMVNCYSsHaQzIoOXGm2S6zj2": {
+      "scopeKey": "user:zbaUsMVNCYSsHaQzIoOXGm2S6zj2",
+      "publicId": "RECO-U-3YSCBQ",
+      "uid": "zbaUsMVNCYSsHaQzIoOXGm2S6zj2",
+      "displayName": "Kankan Mondal",
+      "handle": "@kankanmondal",
+      "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocKPsFWGf4dZ6W4zRrxZdxqa0RMINH4VAjIX-ATXIUZYUIPC-Q=s96-c",
+      "bio": "",
+      "lastSeenAt": "2026-12-10T14:31:12.998Z",
+      "songBioTracks": [],
+      "songStatus": null,
+      "followedArtists": []
+    },
+    "user:YBMUJojwjBe9eRyZndB1tHjKgt32": {
+      "scopeKey": "user:YBMUJojwjBe9eRyZndB1tHjKgt32",
+      "publicId": "RECO-U-YGY6KS",
+      "uid": "YBMUJojwjBe9eRyZndB1tHjKgt32",
+      "displayName": "The Dark Gaming",
+      "handle": "@thedarkgaming",
+      "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocK5_0ndGlshSBYUGfQnWRpy336Wl_XiiV70rdRP0MXfOYuoDsgg=s96-c",
+      "bio": "",
+      "lastSeenAt": "2026-12-10T14:31:13.663Z",
+      "songBioTracks": [],
+      "songStatus": null,
+      "followedArtists": []
     }
   },
-  "friends": {},
+  "friends": {
+    "user:fGSdDegj5JgQkbpm9SiTvf7SHgi1": [
+      "user:IvGNnArIzEfZS3qd03woe0yrHVj2"
+    ],
+    "user:AJNP2AolOkOjjtKpw8rsDjzjrjD3": [
+      "user:IvGNnArIzEfZS3qd03woe0yrHVj2"
+    ],
+    "guest:RECO-G-XQNJSQ": [
+      "user:IvGNnArIzEfZS3qd03woe0yrHVj2"
+    ],
+    "user:zbaUsMVNCYSsHaQzIoOXGm2S6zj2": [
+      "user:IvGNnArIzEfZS3qd03woe0yrHVj2"
+    ],
+    "user:YBMUJojwjBe9eRyZndB1tHjKgt32": [
+      "user:IvGNnArIzEfZS3qd03woe0yrHVj2"
+    ],
+    "user:IvGNnArIzEfZS3qd03woe0yrHVj2": [
+      "user:fGSdDegj5JgQkbpm9SiTvf7SHgi1",
+      "user:AJNP2AolOkOjjtKpw8rsDjzjrjD3",
+      "guest:RECO-G-XQNJSQ",
+      "user:zbaUsMVNCYSsHaQzIoOXGm2S6zj2",
+      "user:YBMUJojwjBe9eRyZndB1tHjKgt32"
+    ]
+  },
   "dms": {
     "guest:RECO-G-FEAT02::guest:RECO-G-FEAT03": [
       {
@@ -146,6 +384,169 @@
           "durationSec": 1
         }
       }
+    ],
+    "guest:RECO-G-XQNJSQ::user:IvGNnArIzEfZS3qd03woe0yrHVj2": [
+      {
+        "id": "calllog-1796829184450-3e6448a6",
+        "threadKey": "guest:RECO-G-XQNJSQ::user:IvGNnArIzEfZS3qd03woe0yrHVj2",
+        "fromScopeKey": "guest:RECO-G-XQNJSQ",
+        "toScopeKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2",
+        "senderName": "Guest Account",
+        "senderAvatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80",
+        "text": "Video call · 10s",
+        "createdAt": "2026-12-09T15:13:04.450Z"
+      },
+      {
+        "id": "calllog-1796829196083-64647f68",
+        "threadKey": "guest:RECO-G-XQNJSQ::user:IvGNnArIzEfZS3qd03woe0yrHVj2",
+        "fromScopeKey": "guest:RECO-G-XQNJSQ",
+        "toScopeKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2",
+        "senderName": "Guest Account",
+        "senderAvatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80",
+        "text": "Video call · 5s",
+        "createdAt": "2026-12-09T15:13:16.083Z"
+      }
+    ],
+    "user:IvGNnArIzEfZS3qd03woe0yrHVj2::user:zbaUsMVNCYSsHaQzIoOXGm2S6zj2": [
+      {
+        "id": "calllog-1796830942271-31569312",
+        "threadKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2::user:zbaUsMVNCYSsHaQzIoOXGm2S6zj2",
+        "fromScopeKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2",
+        "toScopeKey": "user:zbaUsMVNCYSsHaQzIoOXGm2S6zj2",
+        "senderName": "Anubhav Pramanik",
+        "senderAvatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80",
+        "text": "Video call · 59s",
+        "createdAt": "2026-12-09T15:42:22.271Z"
+      }
+    ],
+    "user:IvGNnArIzEfZS3qd03woe0yrHVj2::user:fGSdDegj5JgQkbpm9SiTvf7SHgi1": [
+      {
+        "id": "calllog-1796836214815-1f070d08",
+        "threadKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2::user:fGSdDegj5JgQkbpm9SiTvf7SHgi1",
+        "fromScopeKey": "user:fGSdDegj5JgQkbpm9SiTvf7SHgi1",
+        "toScopeKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2",
+        "senderName": "Ayan Bar",
+        "senderAvatar": "https://lh3.googleusercontent.com/a/ACg8ocJ5t2ovFMrcnNNi_AEYvAstDBJTfjuoU16k_Kv6xnRd93Ib=s96-c",
+        "text": "Voice call · 1m 2s",
+        "createdAt": "2026-12-09T17:10:14.815Z"
+      },
+      {
+        "id": "calllog-1796836228668-a75e5069",
+        "threadKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2::user:fGSdDegj5JgQkbpm9SiTvf7SHgi1",
+        "fromScopeKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2",
+        "toScopeKey": "user:fGSdDegj5JgQkbpm9SiTvf7SHgi1",
+        "senderName": "Anubhav Pramanik",
+        "senderAvatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80",
+        "text": "Voice call · Cancelled",
+        "createdAt": "2026-12-09T17:10:28.669Z"
+      },
+      {
+        "id": "calllog-1796836303199-8489520d",
+        "threadKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2::user:fGSdDegj5JgQkbpm9SiTvf7SHgi1",
+        "fromScopeKey": "user:fGSdDegj5JgQkbpm9SiTvf7SHgi1",
+        "toScopeKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2",
+        "senderName": "Ayan Bar",
+        "senderAvatar": "https://lh3.googleusercontent.com/a/ACg8ocJ5t2ovFMrcnNNi_AEYvAstDBJTfjuoU16k_Kv6xnRd93Ib=s96-c",
+        "text": "Voice call · 1m 15s",
+        "createdAt": "2026-12-09T17:11:43.199Z"
+      },
+      {
+        "id": "calllog-1796836388479-33f3691d",
+        "threadKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2::user:fGSdDegj5JgQkbpm9SiTvf7SHgi1",
+        "fromScopeKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2",
+        "toScopeKey": "user:fGSdDegj5JgQkbpm9SiTvf7SHgi1",
+        "senderName": "Anubhav Pramanik",
+        "senderAvatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80",
+        "text": "Voice call · 1m 25s",
+        "createdAt": "2026-12-09T17:13:08.479Z"
+      },
+      {
+        "id": "calllog-1796836543212-078d804d",
+        "threadKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2::user:fGSdDegj5JgQkbpm9SiTvf7SHgi1",
+        "fromScopeKey": "user:fGSdDegj5JgQkbpm9SiTvf7SHgi1",
+        "toScopeKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2",
+        "senderName": "Ayan Bar",
+        "senderAvatar": "https://lh3.googleusercontent.com/a/ACg8ocJ5t2ovFMrcnNNi_AEYvAstDBJTfjuoU16k_Kv6xnRd93Ib=s96-c",
+        "text": "Voice call · 2m 35s",
+        "createdAt": "2026-12-09T17:15:43.212Z"
+      }
+    ],
+    "user:IvGNnArIzEfZS3qd03woe0yrHVj2::user:YBMUJojwjBe9eRyZndB1tHjKgt32": [
+      {
+        "id": "calllog-1796896889372-bfaa820c",
+        "threadKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2::user:YBMUJojwjBe9eRyZndB1tHjKgt32",
+        "fromScopeKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2",
+        "toScopeKey": "user:YBMUJojwjBe9eRyZndB1tHjKgt32",
+        "senderName": "Anubhav Pramanik (Owner)",
+        "senderAvatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80",
+        "text": "Voice call · 12s",
+        "createdAt": "2026-12-10T10:01:29.372Z"
+      },
+      {
+        "id": "dm-1796896919755-03ab8014",
+        "threadKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2::user:YBMUJojwjBe9eRyZndB1tHjKgt32",
+        "fromScopeKey": "user:YBMUJojwjBe9eRyZndB1tHjKgt32",
+        "toScopeKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2",
+        "senderName": "The Dark Gaming",
+        "senderAvatar": "https://lh3.googleusercontent.com/a/ACg8ocK5_0ndGlshSBYUGfQnWRpy336Wl_XiiV70rdRP0MXfOYuoDsgg=s96-c",
+        "text": "fhaaa",
+        "createdAt": "2026-12-10T10:01:59.755Z"
+      },
+      {
+        "id": "calllog-1796896923218-db0c6ebe",
+        "threadKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2::user:YBMUJojwjBe9eRyZndB1tHjKgt32",
+        "fromScopeKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2",
+        "toScopeKey": "user:YBMUJojwjBe9eRyZndB1tHjKgt32",
+        "senderName": "Anubhav Pramanik (Owner)",
+        "senderAvatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80",
+        "text": "Video call · 26s",
+        "createdAt": "2026-12-10T10:02:03.218Z"
+      },
+      {
+        "id": "dm-1796896932649-70fc5951",
+        "threadKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2::user:YBMUJojwjBe9eRyZndB1tHjKgt32",
+        "fromScopeKey": "user:YBMUJojwjBe9eRyZndB1tHjKgt32",
+        "toScopeKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2",
+        "senderName": "The Dark Gaming",
+        "senderAvatar": "https://lh3.googleusercontent.com/a/ACg8ocK5_0ndGlshSBYUGfQnWRpy336Wl_XiiV70rdRP0MXfOYuoDsgg=s96-c",
+        "text": "Fhaaaa",
+        "createdAt": "2026-12-10T10:02:12.649Z"
+      },
+      {
+        "id": "dm-1796896933792-96e0dcab",
+        "threadKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2::user:YBMUJojwjBe9eRyZndB1tHjKgt32",
+        "fromScopeKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2",
+        "toScopeKey": "user:YBMUJojwjBe9eRyZndB1tHjKgt32",
+        "senderName": "Anubhav Pramanik (Owner)",
+        "senderAvatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80",
+        "text": "Bokachoda",
+        "createdAt": "2026-12-10T10:02:13.792Z"
+      }
+    ],
+    "user:AJNP2AolOkOjjtKpw8rsDjzjrjD3::user:IvGNnArIzEfZS3qd03woe0yrHVj2": [
+      {
+        "id": "dm-1796900114706-a8107a5e",
+        "threadKey": "user:AJNP2AolOkOjjtKpw8rsDjzjrjD3::user:IvGNnArIzEfZS3qd03woe0yrHVj2",
+        "fromScopeKey": "user:AJNP2AolOkOjjtKpw8rsDjzjrjD3",
+        "toScopeKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2",
+        "senderName": "Bangal Pola",
+        "senderAvatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80",
+        "text": "E laudo",
+        "createdAt": "2026-12-10T10:55:14.706Z"
+      },
+      {
+        "id": "calllog-1796900158052-a8c79945",
+        "threadKey": "user:AJNP2AolOkOjjtKpw8rsDjzjrjD3::user:IvGNnArIzEfZS3qd03woe0yrHVj2",
+        "fromScopeKey": "user:AJNP2AolOkOjjtKpw8rsDjzjrjD3",
+        "toScopeKey": "user:IvGNnArIzEfZS3qd03woe0yrHVj2",
+        "senderName": "Bangal Pola",
+        "senderAvatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=240&q=80",
+        "text": "Video call · 9s",
+        "createdAt": "2026-12-10T10:55:58.052Z"
+      }
     ]
-  }
+  },
+  "groups": {},
+  "groupMessages": {},
+  "roomHistory": []
 }

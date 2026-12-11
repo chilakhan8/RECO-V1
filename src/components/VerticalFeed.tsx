@@ -22,7 +22,11 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { loadYouTubeIframeApi, type YTPlayerInstance } from '../lib/api';
+import {
+  fetchBackgroundAudioMetaApi,
+  loadYouTubeIframeApi,
+  type YTPlayerInstance,
+} from '../lib/api';
 import { backgroundKeepAlive } from '../lib/backgroundKeepAlive';
 import { formatCompactNumber } from '../lib/downloadTrack';
 import { getOfflineAudioUrl } from '../lib/offlineStorage';
@@ -60,6 +64,7 @@ interface VerticalFeedProps {
   onNotify: (msg: string) => void;
   suppressMiniPlayer?: boolean;
   suspendMediaSession?: boolean;
+  playbackBlocked?: boolean;
   onMiniPlayerVisibleChange?: (visible: boolean) => void;
 }
 
@@ -78,7 +83,7 @@ function getTodayDayKey(): string {
   return `${y}-${m}-${d}`;
 }
 
-export function VerticalFeed({
+export const VerticalFeed = React.memo(function VerticalFeed({
   isVisible,
   onReturnHome,
   tracks,
@@ -109,6 +114,7 @@ export function VerticalFeed({
   onNotify,
   suppressMiniPlayer = false,
   suspendMediaSession = false,
+  playbackBlocked = false,
   onMiniPlayerVisibleChange,
 }: VerticalFeedProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -116,9 +122,17 @@ export function VerticalFeed({
   const playerRef = useRef<YTPlayerInstance | null>(null);
   const playerContainerRef = useRef<HTMLDivElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const bgHandoffAudioRef = useRef<HTMLAudioElement | null>(null);
+  const bgAudioUnlockedRef = useRef<boolean>(false);
+  const bgStreamUrlRef = useRef<string | null>(null);
+  const bgStreamVideoIdRef = useRef<string>('');
+  const bgHandoffActiveRef = useRef<boolean>(false);
+  const currentTimeRef = useRef<number>(0);
   const recordedRef = useRef<Set<string>>(new Set());
   const pendingPlayRef = useRef<boolean>(false);
   const userWantsPlayingRef = useRef<boolean>(false);
+  const playbackBlockedRef = useRef<boolean>(playbackBlocked);
+  playbackBlockedRef.current = playbackBlocked;
   const bgResumeAttemptsRef = useRef<number>(0);
   const autoAdvancePlayRef = useRef<boolean>(false);
   const autoPlaySettingRef = useRef<boolean>(settings.autoPlay);
@@ -155,6 +169,205 @@ export function VerticalFeed({
       ? offlineAudioUrl
       : null;
   const useHtmlAudio = Boolean(activeAudioSrc);
+  currentTimeRef.current = currentTime;
+
+  // Live refs so our single persistent YouTube player never reads stale closures across track switches
+  const activeTrackRef = useRef<Track | null>(activeTrack);
+  activeTrackRef.current = activeTrack;
+  const activeIndexRef = useRef<number>(activeIndex);
+  activeIndexRef.current = activeIndex;
+  const tracksLengthRef = useRef<number>(tracks.length);
+  tracksLengthRef.current = tracks.length;
+  const volumeRef = useRef<number>(volume);
+  volumeRef.current = volume;
+  const isMutedRef = useRef<boolean>(isMuted);
+  isMutedRef.current = isMuted;
+  const isPlayingRef = useRef<boolean>(isPlaying);
+  isPlayingRef.current = isPlaying;
+  const useHtmlAudioRef = useRef<boolean>(useHtmlAudio);
+  useHtmlAudioRef.current = useHtmlAudio;
+  const playerReadyRef = useRef<boolean>(playerReady);
+  playerReadyRef.current = playerReady;
+  const loadedVideoIdRef = useRef<string>('');
+  const switchingUntilRef = useRef<number>(0);
+  const onTrackPlayedRef = useRef(onTrackPlayed);
+  onTrackPlayedRef.current = onTrackPlayed;
+  const onNotifyRef = useRef(onNotify);
+  onNotifyRef.current = onNotify;
+  const scrollToIndexRef = useRef<(targetIdx: number, continuePlaying?: boolean) => void>(() => {});
+
+  // Preload YouTube IFrame API script immediately on mount so the very first song starts faster
+  useEffect(() => {
+    void loadYouTubeIframeApi();
+  }, []);
+
+  // Preload the next 2 track thumbnails so vertical swiping shows instant artwork with zero flash
+  useEffect(() => {
+    if (typeof Image === 'undefined' || tracks.length === 0) return;
+    const candidates = [tracks[activeIndex + 1], tracks[activeIndex + 2]].filter(Boolean);
+    for (const t of candidates) {
+      if (t?.thumbnail) {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = t.thumbnail;
+      }
+    }
+  }, [activeIndex, tracks]);
+
+  // Permanently unlock the persistent native <audio> element during any user tap so
+  // background handoff inside visibilitychange or auto-next never hits NotAllowedError on Android.
+  // Never plays a preloaded song during unlock—only unlocks with a 1-sample silent WAV when idle.
+  const unlockBgAudioElement = useCallback(() => {
+    const bg = bgHandoffAudioRef.current;
+    if (!bg || playbackBlockedRef.current || bgAudioUnlockedRef.current || bgHandoffActiveRef.current) return;
+    const currentSrc = bg.getAttribute('src');
+    if (currentSrc && !currentSrc.startsWith('data:audio/wav')) {
+      // Avoid playing a real song during unlock; temporarily swap only if not playing
+      return;
+    }
+    bgAudioUnlockedRef.current = true;
+    try {
+      bg.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+      bg.dataset.videoId = '';
+      bg.muted = true;
+      const playPromise = bg.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            if (!bgHandoffActiveRef.current) {
+              bg.pause();
+              bg.muted = false;
+            }
+          })
+          .catch(() => {
+            bgAudioUnlockedRef.current = false;
+            bg.muted = false;
+          });
+      }
+    } catch {
+      bgAudioUnlockedRef.current = false;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const onGesture = () => {
+      if (!bgAudioUnlockedRef.current) {
+        unlockBgAudioElement();
+      }
+    };
+    window.addEventListener('pointerdown', onGesture, { passive: true });
+    return () => window.removeEventListener('pointerdown', onGesture);
+  }, [unlockBgAudioElement]);
+
+  // Pre-resolve verified exact-match native audio stream (or local offline download) for the active YouTube song.
+  // Debounced while in foreground so fast swiping & initial YouTube buffering get 100% of mobile bandwidth!
+  useEffect(() => {
+    const bg = bgHandoffAudioRef.current;
+    bgStreamUrlRef.current = null;
+    bgStreamVideoIdRef.current = '';
+    if (bg) {
+      bg.pause();
+      bg.dataset.videoId = '';
+      if (bg.getAttribute('src') && !bg.getAttribute('src')?.startsWith('data:audio/wav')) {
+        bg.removeAttribute('src');
+        bg.load();
+      }
+    }
+    bgHandoffActiveRef.current = false;
+
+    if (playbackBlocked || !activeTrack || useHtmlAudio) {
+      return;
+    }
+
+    const vid = activeTrack.videoId;
+    const trackDur = duration > 10 ? Math.round(duration) : activeTrack.duration;
+    let cancelled = false;
+
+    const bindResolvedStream = (streamUrl: string) => {
+      if (cancelled) return;
+      bgStreamUrlRef.current = streamUrl;
+      bgStreamVideoIdRef.current = vid;
+      const el = bgHandoffAudioRef.current;
+      if (!el) return;
+
+      el.dataset.videoId = vid;
+
+      // Only assign src & stream immediately if the app is already minimized; in foreground keep bandwidth 100% free for YouTube!
+      if (
+        typeof document !== 'undefined' &&
+        document.hidden &&
+        userWantsPlayingRef.current &&
+        !suspendMediaSession
+      ) {
+        el.src = streamUrl;
+        el.dataset.videoId = vid;
+        el.muted = isMutedRef.current;
+        el.volume = Math.min(Math.max(volumeRef.current / 100, 0), 1);
+        bgHandoffActiveRef.current = true;
+        el.currentTime = 0;
+        el.play()
+          .then(() => {
+            setIsPlaying(true);
+          })
+          .catch(() => {
+            bgHandoffActiveRef.current = false;
+          });
+      }
+    };
+
+    const resolveExact = async () => {
+      // 1. Prefer exact downloaded offline audio blob if user saved this track in RECO Pro
+      if (downloadedIds.has(vid)) {
+        try {
+          const cached = await getOfflineAudioUrl(vid);
+          if (!cancelled && cached?.url) {
+            bindResolvedStream(cached.url);
+            return;
+          }
+        } catch {
+          // continue to verified cloud stream check
+        }
+      }
+
+      // 2. Strictly verified full-track studio match (same title, variant, artist & duration)
+      try {
+        const meta = await fetchBackgroundAudioMetaApi(
+          vid,
+          activeTrack.title,
+          activeTrack.artist,
+          trackDur
+        );
+        if (!cancelled && meta.available && meta.streamUrl && meta.isFullTrack) {
+          bindResolvedStream(meta.streamUrl);
+        }
+      } catch {
+        // leave bgStreamUrlRef null so we never substitute a wrong song
+      }
+    };
+
+    const isHiddenNow = typeof document !== 'undefined' && document.hidden;
+    const timer = window.setTimeout(
+      () => {
+        if (!cancelled) void resolveExact();
+      },
+      isHiddenNow ? 0 : 1600
+    );
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    activeTrack?.videoId,
+    activeTrack?.title,
+    activeTrack?.artist,
+    activeTrack?.duration,
+    useHtmlAudio,
+    suspendMediaSession,
+    playbackBlocked,
+  ]);
 
   // Sync default volume setting when updated
   useEffect(() => {
@@ -165,6 +378,9 @@ export function VerticalFeed({
     if (audioRef.current) {
       audioRef.current.volume = Math.min(Math.max(settings.defaultVolume / 100, 0), 1);
     }
+    if (bgHandoffAudioRef.current) {
+      bgHandoffAudioRef.current.volume = Math.min(Math.max(settings.defaultVolume / 100, 0), 1);
+    }
   }, [settings.defaultVolume]);
 
   const scrollToIndex = useCallback(
@@ -173,20 +389,20 @@ export function VerticalFeed({
       if (continuePlaying) {
         autoAdvancePlayRef.current = true;
       }
-      if (isVisible) {
+      if (isVisible && containerRef.current) {
         const el = slideRefs.current[targetIdx];
-        if (el) {
-          if (typeof document !== 'undefined' && document.hidden && containerRef.current) {
-            containerRef.current.scrollTop = el.offsetTop;
-          } else {
-            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
+        const targetTop = el ? el.offsetTop : targetIdx * containerRef.current.clientHeight;
+        if (typeof document !== 'undefined' && document.hidden) {
+          containerRef.current.scrollTop = targetTop;
+        } else {
+          containerRef.current.scrollTo({ top: targetTop, behavior: 'smooth' });
         }
       }
       onActiveIndexChange(targetIdx);
     },
     [tracks.length, onActiveIndexChange, isVisible]
   );
+  scrollToIndexRef.current = scrollToIndex;
 
   const prevVisibleRef = useRef<boolean>(isVisible);
 
@@ -197,13 +413,13 @@ export function VerticalFeed({
     if (!wasVisible && isVisible) {
       const root = containerRef.current;
       const el = slideRefs.current[activeIndex];
-      if (root && el) {
-        root.scrollTop = el.offsetTop;
+      if (root) {
+        root.scrollTop = el ? el.offsetTop : activeIndex * root.clientHeight;
       }
     }
   }, [isVisible, activeIndex]);
 
-  // Observe visible slide during vertical scroll (only when Home feed is visible)
+  // Fast, jitter-free vertical scroll snap detection (IntersectionObserver + passive scroll settle sync)
   useEffect(() => {
     if (!isVisible) return;
     const root = containerRef.current;
@@ -223,19 +439,41 @@ export function VerticalFeed({
             }
           }
         }
-        if (bestIdx >= 0 && bestIdx !== activeIndex) {
+        if (bestIdx >= 0 && bestIdx !== activeIndexRef.current) {
           onActiveIndexChange(bestIdx);
         }
       },
-      { root, threshold: [0.6, 0.8] }
+      { root, threshold: [0.55] }
     );
 
     slideRefs.current.forEach((node) => {
       if (node) observer.observe(node);
     });
 
-    return () => observer.disconnect();
-  }, [isVisible, tracks.length, activeIndex, onActiveIndexChange]);
+    let settleTimer: number | null = null;
+    const onScroll = () => {
+      if (settleTimer !== null) window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => {
+        const h = root.clientHeight;
+        if (h <= 0) return;
+        const snappedIdx = Math.max(
+          0,
+          Math.min(tracksLengthRef.current - 1, Math.round(root.scrollTop / h))
+        );
+        if (snappedIdx !== activeIndexRef.current) {
+          onActiveIndexChange(snappedIdx);
+        }
+      }, 95);
+    };
+
+    root.addEventListener('scroll', onScroll, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      root.removeEventListener('scroll', onScroll);
+      if (settleTimer !== null) window.clearTimeout(settleTimer);
+    };
+  }, [isVisible, tracks.length, onActiveIndexChange]);
 
   // Trigger infinite feed loading when approaching end of list
   useEffect(() => {
@@ -253,6 +491,10 @@ export function VerticalFeed({
     if (audioRef.current && !audioRef.current.paused) {
       audioRef.current.pause();
     }
+    if (bgHandoffAudioRef.current && !bgHandoffAudioRef.current.paused) {
+      bgHandoffAudioRef.current.pause();
+    }
+    bgHandoffActiveRef.current = false;
     if (playerRef.current) {
       try {
         playerRef.current.pauseVideo();
@@ -263,11 +505,61 @@ export function VerticalFeed({
     setIsPlaying(false);
   }, [externalPauseSeq]);
 
+  // Hard-stop & unmount all playback immediately when app is in First-Time Sign-In, Maintenance, or Suspended mode
+  useEffect(() => {
+    if (!playbackBlocked) return;
+    pendingPlayRef.current = false;
+    userWantsPlayingRef.current = false;
+    bgHandoffActiveRef.current = false;
+    prevActiveTrackKeyRef.current = '';
+    if (audioRef.current && !audioRef.current.paused) {
+      audioRef.current.pause();
+    }
+    if (bgHandoffAudioRef.current) {
+      bgHandoffAudioRef.current.pause();
+      bgHandoffAudioRef.current.dataset.videoId = '';
+      if (
+        bgHandoffAudioRef.current.getAttribute('src') &&
+        !bgHandoffAudioRef.current.getAttribute('src')?.startsWith('data:audio/wav')
+      ) {
+        bgHandoffAudioRef.current.removeAttribute('src');
+        bgHandoffAudioRef.current.load();
+      }
+    }
+    if (playerRef.current) {
+      try {
+        playerRef.current.pauseVideo();
+        playerRef.current.destroy();
+      } catch {
+        // ignore if player not ready
+      }
+      playerRef.current = null;
+    }
+    playerReadyRef.current = false;
+    loadedVideoIdRef.current = '';
+    setPlayerMounted(false);
+    setPlayerReady(false);
+    setIsPlaying(false);
+    backgroundKeepAlive.release('feed_playback');
+    backgroundKeepAlive.updateMediaSession(null);
+  }, [playbackBlocked]);
+
   // Reset per-slide playback & resolve offline IndexedDB audio when active track changes or explicit Play request fires.
   useEffect(() => {
     const trackKey = activeTrack ? `${activeTrack.videoId}:${activeTrack.preferOfflineAudio ? 'off' : 'on'}` : '';
     const isExplicitPlay = playRequestSeq !== prevPlayReqSeqRef.current;
     prevPlayReqSeqRef.current = playRequestSeq;
+
+    if (playbackBlocked) {
+      prevActiveTrackKeyRef.current = '';
+      pendingPlayRef.current = false;
+      userWantsPlayingRef.current = false;
+      setIsPlaying(false);
+      setPlayerMounted(false);
+      setUsingOfflineAudio(false);
+      setOfflineAudioUrl(null);
+      return;
+    }
 
     const trackChanged = trackKey !== prevActiveTrackKeyRef.current;
     prevActiveTrackKeyRef.current = trackKey;
@@ -285,6 +577,7 @@ export function VerticalFeed({
       if (isExplicitPlay) {
         pendingPlayRef.current = true;
         userWantsPlayingRef.current = true;
+        unlockBgAudioElement();
         backgroundKeepAlive.primeFromUserGesture();
         if (useHtmlAudio && audioRef.current) {
           audioRef.current.play().catch(() => {
@@ -305,13 +598,17 @@ export function VerticalFeed({
 
     const shouldContinue = autoAdvancePlayRef.current;
     autoAdvancePlayRef.current = false;
-    const shouldAutoStart = autoPlaySettingRef.current || shouldContinue || isExplicitPlay;
+    const shouldAutoStart = (autoPlaySettingRef.current && isVisible) || shouldContinue || isExplicitPlay;
+
+    if (bgHandoffAudioRef.current && !bgHandoffAudioRef.current.paused) {
+      bgHandoffAudioRef.current.pause();
+    }
+    bgHandoffActiveRef.current = false;
 
     setCurrentTime(0);
     setDuration(0);
     setIsPlaying(false);
     setVideoVisible(false);
-    setPlayerReady(false);
     setUsingOfflineAudio(false);
     setOfflineAudioUrl(null);
     pendingPlayRef.current = shouldAutoStart;
@@ -320,13 +617,22 @@ export function VerticalFeed({
     }
 
     if (isUploadedTrack) {
-      setPlayerMounted(false);
+      // Pause persistent YouTube player cleanly instead of destroying it
+      try {
+        playerRef.current?.pauseVideo?.();
+      } catch {
+        // ignore
+      }
       return;
     }
 
     let cancelled = false;
     if (wantsOfflineFirst) {
-      setPlayerMounted(false);
+      try {
+        playerRef.current?.pauseVideo?.();
+      } catch {
+        // ignore
+      }
       getOfflineAudioUrl(activeTrack.videoId)
         .then((cached) => {
           if (cancelled) return;
@@ -334,15 +640,14 @@ export function VerticalFeed({
             setOfflineAudioUrl(cached.url);
             setUsingOfflineAudio(true);
           } else if (!isBrowserOffline) {
-            // Fall back to YouTube if online and local blob is missing
-            setPlayerMounted(shouldAutoStart);
+            if (shouldAutoStart) setPlayerMounted(true);
           } else {
             onNotify('Offline audio file not cached for this track');
           }
         })
         .catch(() => {
-          if (!cancelled && !isBrowserOffline) {
-            setPlayerMounted(shouldAutoStart);
+          if (!cancelled && !isBrowserOffline && shouldAutoStart) {
+            setPlayerMounted(true);
           }
         });
       return () => {
@@ -350,39 +655,42 @@ export function VerticalFeed({
       };
     }
 
-    setPlayerMounted(shouldAutoStart);
+    if (shouldAutoStart) {
+      setPlayerMounted(true);
+    }
     return undefined;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTrack?.videoId, activeTrack?.preferOfflineAudio, isUploadedTrack, wantsOfflineFirst, playRequestSeq]);
+  }, [activeTrack?.videoId, activeTrack?.preferOfflineAudio, isUploadedTrack, wantsOfflineFirst, playRequestSeq, playbackBlocked, isVisible]);
 
-  // Mount YouTube IFrame Player ONLY when explicitly triggered (Play / Video toggle / Auto-Play ON)
+  // Create ONE persistent YouTube IFrame Player and reuse it via loadVideoById/cueVideoById for instant ~200ms song switches!
   useEffect(() => {
-    if (!activeTrack || isUploadedTrack || usingOfflineAudio || !playerMounted) return;
+    if (playbackBlocked || !playerMounted) return;
+    const track = activeTrackRef.current;
+    if (!track || useHtmlAudioRef.current) return;
+
+    // Already created — fast switch is handled by the lightweight videoId effect below
+    if (playerRef.current) return;
+
     let cancelled = false;
-    let pollId: number | null = null;
 
-    const mountPlayer = async () => {
+    const initPersistentPlayer = async () => {
       await loadYouTubeIframeApi();
-      if (cancelled || !window.YT || !playerContainerRef.current) return;
-
-      if (playerRef.current) {
-        try {
-          playerRef.current.destroy();
-        } catch {
-          // ignore
-        }
-        playerRef.current = null;
-      }
+      if (cancelled || playerRef.current || !window.YT || !playerContainerRef.current) return;
+      const currentTrack = activeTrackRef.current;
+      if (!currentTrack || playbackBlockedRef.current) return;
 
       playerContainerRef.current.innerHTML = '';
       const mountNode = document.createElement('div');
       mountNode.className = 'w-full h-full';
       playerContainerRef.current.appendChild(mountNode);
 
+      loadedVideoIdRef.current = currentTrack.videoId;
+      switchingUntilRef.current = Date.now() + 450;
+
       const player = new window.YT.Player(mountNode, {
-        videoId: activeTrack.videoId,
+        videoId: currentTrack.videoId,
         playerVars: {
-          autoplay: 0,
+          autoplay: pendingPlayRef.current && !playbackBlockedRef.current ? 1 : 0,
           playsinline: 1,
           controls: 0,
           modestbranding: 1,
@@ -395,17 +703,33 @@ export function VerticalFeed({
         events: {
           onReady: (e) => {
             if (cancelled) return;
+            playerReadyRef.current = true;
             setPlayerReady(true);
-            e.target.setVolume(volume);
-            if (isMuted) {
+            e.target.setVolume(volumeRef.current);
+            if (isMutedRef.current) {
               e.target.mute();
             } else {
               e.target.unMute();
             }
+            const latestTrack = activeTrackRef.current;
+            if (!latestTrack || playbackBlockedRef.current || useHtmlAudioRef.current) {
+              e.target.pauseVideo();
+              return;
+            }
+            if (loadedVideoIdRef.current !== latestTrack.videoId) {
+              loadedVideoIdRef.current = latestTrack.videoId;
+              switchingUntilRef.current = Date.now() + 450;
+              if (pendingPlayRef.current) {
+                pendingPlayRef.current = false;
+                e.target.loadVideoById?.({ videoId: latestTrack.videoId, startSeconds: 0 });
+              } else {
+                e.target.cueVideoById?.({ videoId: latestTrack.videoId, startSeconds: 0 });
+              }
+              return;
+            }
             const d = e.target.getDuration();
             if (d > 0) setDuration(d);
-
-            if (pendingPlayRef.current) {
+            if (pendingPlayRef.current && !playbackBlockedRef.current) {
               pendingPlayRef.current = false;
               e.target.playVideo();
             }
@@ -413,42 +737,58 @@ export function VerticalFeed({
           onStateChange: (e) => {
             if (cancelled || !window.YT) return;
             const state = e.data;
+            const liveTrack = activeTrackRef.current;
+            if (!liveTrack) return;
+
             if (state === window.YT.PlayerState.PLAYING) {
+              if (playbackBlockedRef.current || useHtmlAudioRef.current) {
+                try {
+                  e.target.pauseVideo();
+                } catch {
+                  // ignore
+                }
+                setIsPlaying(false);
+                return;
+              }
               bgResumeAttemptsRef.current = 0;
               userWantsPlayingRef.current = true;
               setIsPlaying(true);
               const d = e.target.getDuration();
               if (d > 0) setDuration(d);
-              const historyKey = `${activeTrack.videoId}:${getTodayDayKey()}`;
+              const historyKey = `${liveTrack.videoId}:${getTodayDayKey()}`;
               if (!recordedRef.current.has(historyKey)) {
                 recordedRef.current.add(historyKey);
-                onTrackPlayed(activeTrack);
+                onTrackPlayedRef.current(liveTrack);
               }
             } else if (state === window.YT.PlayerState.PAUSED) {
+              if (bgHandoffActiveRef.current || Date.now() < switchingUntilRef.current) {
+                return;
+              }
               if (
                 typeof document !== 'undefined' &&
                 document.hidden &&
                 userWantsPlayingRef.current &&
-                bgResumeAttemptsRef.current < 2
+                bgResumeAttemptsRef.current < 3
               ) {
                 bgResumeAttemptsRef.current += 1;
                 backgroundKeepAlive.ensureAudioAnchorPlaying();
                 window.setTimeout(() => {
-                  if (!cancelled && userWantsPlayingRef.current && playerRef.current) {
+                  if (!cancelled && !bgHandoffActiveRef.current && userWantsPlayingRef.current && playerRef.current) {
                     try {
                       playerRef.current.playVideo();
                     } catch {
                       setIsPlaying(false);
                     }
                   }
-                }, 180);
+                }, 220);
                 return;
               }
               setIsPlaying(false);
             } else if (state === window.YT.PlayerState.ENDED) {
+              if (Date.now() < switchingUntilRef.current) return;
               setIsPlaying(false);
-              if (autoAdvanceSettingRef.current && activeIndex + 1 < tracks.length) {
-                scrollToIndex(activeIndex + 1, true);
+              if (autoAdvanceSettingRef.current && activeIndexRef.current + 1 < tracksLengthRef.current) {
+                scrollToIndexRef.current(activeIndexRef.current + 1, true);
               } else {
                 userWantsPlayingRef.current = false;
               }
@@ -456,30 +796,38 @@ export function VerticalFeed({
           },
           onError: () => {
             if (cancelled) return;
+            const liveTrack = activeTrackRef.current;
+            if (!liveTrack) return;
             setIsPlaying(false);
-            // If this track was downloaded into RECO Pro, fall back to offline IndexedDB audio cleanly
-            getOfflineAudioUrl(activeTrack.videoId)
+            getOfflineAudioUrl(liveTrack.videoId)
               .then((cached) => {
-                if (cancelled) return;
+                if (cancelled || activeTrackRef.current?.videoId !== liveTrack.videoId) return;
                 if (cached) {
                   pendingPlayRef.current = true;
-                  setPlayerMounted(false);
                   setOfflineAudioUrl(cached.url);
                   setUsingOfflineAudio(true);
-                  onNotify('Playing offline from RECO Pro Downloads');
-                } else if (activeIndex + 1 < tracks.length) {
-                  onNotify('Skipping unavailable video…');
+                  onNotifyRef.current('Playing offline from RECO Pro Downloads');
+                } else if (activeIndexRef.current + 1 < tracksLengthRef.current) {
+                  onNotifyRef.current('Skipping unavailable video…');
                   window.setTimeout(() => {
-                    if (!cancelled) scrollToIndex(activeIndex + 1, true);
-                  }, 700);
+                    if (!cancelled && activeTrackRef.current?.videoId === liveTrack.videoId) {
+                      scrollToIndexRef.current(activeIndexRef.current + 1, true);
+                    }
+                  }, 500);
                 }
               })
               .catch(() => {
-                if (!cancelled && activeIndex + 1 < tracks.length) {
-                  onNotify('Skipping unavailable video…');
+                if (
+                  !cancelled &&
+                  activeTrackRef.current?.videoId === liveTrack.videoId &&
+                  activeIndexRef.current + 1 < tracksLengthRef.current
+                ) {
+                  onNotifyRef.current('Skipping unavailable video…');
                   window.setTimeout(() => {
-                    if (!cancelled) scrollToIndex(activeIndex + 1, true);
-                  }, 700);
+                    if (!cancelled && activeTrackRef.current?.videoId === liveTrack.videoId) {
+                      scrollToIndexRef.current(activeIndexRef.current + 1, true);
+                    }
+                  }, 500);
                 }
               });
           },
@@ -487,25 +835,18 @@ export function VerticalFeed({
       });
 
       playerRef.current = player;
-
-      pollId = window.setInterval(() => {
-        if (!playerRef.current) return;
-        try {
-          const cur = playerRef.current.getCurrentTime();
-          const dur = playerRef.current.getDuration();
-          if (Number.isFinite(cur)) setCurrentTime(cur);
-          if (Number.isFinite(dur) && dur > 0) setDuration(dur);
-        } catch {
-          // ignore
-        }
-      }, 500);
     };
 
-    mountPlayer();
+    void initPersistentPlayer();
 
     return () => {
       cancelled = true;
-      if (pollId !== null) window.clearInterval(pollId);
+    };
+  }, [playerMounted, playbackBlocked, activeTrack?.videoId]);
+
+  // Destroy the persistent YouTube player ONLY on component unmount
+  useEffect(() => {
+    return () => {
       if (playerRef.current) {
         try {
           playerRef.current.destroy();
@@ -513,16 +854,74 @@ export function VerticalFeed({
           // ignore
         }
         playerRef.current = null;
+        playerReadyRef.current = false;
       }
     };
-    // Re-init only when active track or mount trigger changes
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTrack?.videoId, playerMounted, isUploadedTrack, usingOfflineAudio]);
+  }, []);
+
+  // Fast instant song switch on the already-warm persistent YouTube player (zero iframe teardown!)
+  useEffect(() => {
+    if (playbackBlocked || !activeTrack || !playerRef.current || !playerReadyRef.current) return;
+    if (isUploadedTrack || usingOfflineAudio) {
+      try {
+        playerRef.current.pauseVideo();
+      } catch {
+        // ignore
+      }
+      return;
+    }
+    if (loadedVideoIdRef.current === activeTrack.videoId) return;
+
+    loadedVideoIdRef.current = activeTrack.videoId;
+    switchingUntilRef.current = Date.now() + 450;
+    try {
+      playerRef.current.setVolume(volumeRef.current);
+      if (isMutedRef.current) {
+        playerRef.current.mute();
+      } else {
+        playerRef.current.unMute();
+      }
+      if (pendingPlayRef.current) {
+        pendingPlayRef.current = false;
+        playerRef.current.loadVideoById?.({ videoId: activeTrack.videoId, startSeconds: 0 });
+      } else {
+        playerRef.current.cueVideoById?.({ videoId: activeTrack.videoId, startSeconds: 0 });
+      }
+    } catch {
+      // ignore if player is transitioning
+    }
+  }, [activeTrack?.videoId, isUploadedTrack, usingOfflineAudio, playbackBlocked, playerReady]);
+
+  // Lightweight timeline sync (only updates state when visible second actually changes to prevent 2x/sec full re-renders)
+  useEffect(() => {
+    if (!isPlaying || playbackBlocked || useHtmlAudio || bgHandoffActiveRef.current) return undefined;
+    const pollId = window.setInterval(() => {
+      if (!playerRef.current || !isPlayingRef.current || bgHandoffActiveRef.current) return;
+      try {
+        const cur = playerRef.current.getCurrentTime();
+        const dur = playerRef.current.getDuration();
+        if (Number.isFinite(cur) && Math.abs(cur - currentTimeRef.current) >= 0.75) {
+          setCurrentTime(cur);
+        }
+        if (Number.isFinite(dur) && dur > 0) {
+          setDuration((prev) => (Math.abs(prev - dur) >= 1 ? dur : prev));
+        }
+      } catch {
+        // ignore
+      }
+    }, 800);
+    return () => window.clearInterval(pollId);
+  }, [isPlaying, playbackBlocked, useHtmlAudio]);
 
   // Handle HTML5 Audio playback for uploaded local audio tracks & offline downloaded tracks
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio || !activeAudioSrc) return;
+    if (playbackBlocked) {
+      audio.pause();
+      setIsPlaying(false);
+      return;
+    }
     audio.volume = Math.min(Math.max(volume / 100, 0), 1);
     audio.muted = isMuted;
     if (pendingPlayRef.current) {
@@ -535,10 +934,27 @@ export function VerticalFeed({
       audio.pause();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTrack?.videoId, activeAudioSrc]);
+  }, [activeTrack?.videoId, activeAudioSrc, playbackBlocked]);
 
   const handleTogglePlayPause = useCallback(() => {
-    if (!activeTrack) return;
+    if (!activeTrack || playbackBlockedRef.current) return;
+
+    // If native background handoff audio is currently controlling playback (e.g. via lock-screen notification)
+    if (bgHandoffActiveRef.current && bgHandoffAudioRef.current) {
+      const bg = bgHandoffAudioRef.current;
+      if (bg.paused) {
+        userWantsPlayingRef.current = true;
+        backgroundKeepAlive.ensureAudioAnchorPlaying();
+        bg.play()
+          .then(() => setIsPlaying(true))
+          .catch(() => setIsPlaying(false));
+      } else {
+        userWantsPlayingRef.current = false;
+        bg.pause();
+        setIsPlaying(false);
+      }
+      return;
+    }
 
     if (useHtmlAudio) {
       const audio = audioRef.current;
@@ -557,6 +973,8 @@ export function VerticalFeed({
       }
       return;
     }
+
+    unlockBgAudioElement();
 
     if (wantsOfflineFirst && !offlineAudioUrl) {
       // Offline audio blob is still loading from IndexedDB
@@ -591,14 +1009,20 @@ export function VerticalFeed({
       userWantsPlayingRef.current = true;
       bgResumeAttemptsRef.current = 0;
       backgroundKeepAlive.primeFromUserGesture();
-      p.playVideo();
+      if (loadedVideoIdRef.current !== activeTrack.videoId && p.loadVideoById) {
+        loadedVideoIdRef.current = activeTrack.videoId;
+        switchingUntilRef.current = Date.now() + 450;
+        p.loadVideoById({ videoId: activeTrack.videoId, startSeconds: 0 });
+      } else {
+        p.playVideo();
+      }
       setIsPlaying(true);
     }
-  }, [activeTrack, useHtmlAudio, wantsOfflineFirst, offlineAudioUrl, playerMounted, playerReady, isPlaying, onNotify]);
+  }, [activeTrack, useHtmlAudio, unlockBgAudioElement, wantsOfflineFirst, offlineAudioUrl, playerMounted, playerReady, isPlaying, onNotify]);
 
   // Selective Video Viewing Toggle Button
   const handleToggleVideoView = useCallback(() => {
-    if (!activeTrack || isUploadedTrack || usingOfflineAudio) return;
+    if (!activeTrack || playbackBlockedRef.current || isUploadedTrack || usingOfflineAudio) return;
 
     if (!videoVisible) {
       setVideoVisible(true);
@@ -675,6 +1099,16 @@ export function VerticalFeed({
       if (!activeTrack) return;
       let cur = currentTime;
       let dur = duration;
+
+      if (bgHandoffActiveRef.current && bgHandoffAudioRef.current) {
+        const bg = bgHandoffAudioRef.current;
+        if (Number.isFinite(bg.currentTime)) cur = bg.currentTime;
+        if (Number.isFinite(bg.duration) && bg.duration > 0) dur = bg.duration;
+        const target = Math.max(0, dur > 0 ? Math.min(dur, cur + deltaSec) : cur + deltaSec);
+        bg.currentTime = target;
+        setCurrentTime(target);
+        return;
+      }
 
       if (useHtmlAudio && audioRef.current) {
         if (Number.isFinite(audioRef.current.currentTime)) cur = audioRef.current.currentTime;
@@ -761,52 +1195,192 @@ export function VerticalFeed({
 
   // Keep background audio anchor, wake-lock, and involuntary-pause recovery active when minimized
   useEffect(() => {
-    if (isPlaying && !suspendMediaSession) {
+    if (isPlaying && !suspendMediaSession && !playbackBlocked) {
       backgroundKeepAlive.acquire('feed_playback');
       return () => backgroundKeepAlive.release('feed_playback');
     }
     backgroundKeepAlive.release('feed_playback');
     return undefined;
-  }, [isPlaying, suspendMediaSession]);
+  }, [isPlaying, suspendMediaSession, playbackBlocked]);
 
   useEffect(() => {
-    if (typeof document === 'undefined' || suspendMediaSession) return undefined;
+    if (typeof document === 'undefined' || suspendMediaSession || playbackBlocked) return undefined;
     let resumeTimer: number | null = null;
+    let secondaryTimer: number | null = null;
+
     const onVisibility = () => {
       bgResumeAttemptsRef.current = 0;
+
       if (document.visibilityState === 'hidden' && userWantsPlayingRef.current) {
         backgroundKeepAlive.ensureAudioAnchorPlaying();
-        resumeTimer = window.setTimeout(() => {
-          if (!userWantsPlayingRef.current || suspendMediaSession) return;
-          if (useHtmlAudio && audioRef.current && audioRef.current.paused) {
-            audioRef.current.play().catch(() => {});
-          } else if (!useHtmlAudio && playerRef.current) {
+
+        // Case 1: Already native HTML5 audio (uploaded or offline) — simply ensure it stays playing
+        if (useHtmlAudio) {
+          resumeTimer = window.setTimeout(() => {
+            if (userWantsPlayingRef.current && audioRef.current && audioRef.current.paused) {
+              audioRef.current.play().catch(() => {});
+            }
+          }, 250);
+          return;
+        }
+
+        // Case 2: YouTube iframe track — hand off to verified native HTML5 <audio> stream for the EXACT active videoId
+        const bg = bgHandoffAudioRef.current;
+        const streamUrl =
+          activeTrack &&
+          bgStreamVideoIdRef.current === activeTrack.videoId &&
+          bg?.dataset.videoId === activeTrack.videoId
+            ? bgStreamUrlRef.current
+            : null;
+
+        if (bg && streamUrl) {
+          let resumePos = currentTimeRef.current || 0;
+          try {
+            const ytPos = playerRef.current?.getCurrentTime?.();
+            if (typeof ytPos === 'number' && Number.isFinite(ytPos) && ytPos >= 0) {
+              resumePos = ytPos;
+            }
+          } catch {
+            // fallback to currentTimeRef
+          }
+
+          // Mark handoff active before pausing YouTube so YouTube's PAUSED event keeps isPlaying=true
+          bgHandoffActiveRef.current = true;
+          try {
+            playerRef.current?.pauseVideo?.();
+          } catch {
+            // ignore
+          }
+
+          const absUrl = streamUrl.startsWith('blob:')
+            ? streamUrl
+            : new URL(streamUrl, window.location.origin).href;
+          if (bg.src !== absUrl) {
+            bg.src = streamUrl;
+          }
+          bg.dataset.videoId = activeTrack.videoId;
+          bg.muted = isMuted;
+          bg.volume = Math.min(Math.max(volume / 100, 0), 1);
+
+          const seekAndStart = () => {
             try {
-              const st = playerRef.current.getPlayerState?.();
-              if (typeof window.YT !== 'undefined' && st === window.YT.PlayerState.PAUSED) {
-                playerRef.current.playVideo();
+              const targetPos =
+                Number.isFinite(bg.duration) && bg.duration > 2
+                  ? Math.min(resumePos, Math.max(0, bg.duration - 1))
+                  : resumePos;
+              if (targetPos > 0.5) {
+                bg.currentTime = targetPos;
               }
             } catch {
-              // ignore if player unavailable
+              // ignore seek range error
             }
+            bg.play()
+              .then(() => {
+                setIsPlaying(true);
+              })
+              .catch(() => {
+                // Fallback to YouTube resume if native audio play fails
+                bgHandoffActiveRef.current = false;
+                try {
+                  playerRef.current?.playVideo?.();
+                } catch {
+                  // ignore
+                }
+              });
+          };
+
+          if (bg.readyState >= 1) {
+            seekAndStart();
+          } else {
+            const onReady = () => {
+              bg.removeEventListener('loadedmetadata', onReady);
+              if (bgHandoffActiveRef.current && userWantsPlayingRef.current) {
+                seekAndStart();
+              }
+            };
+            bg.addEventListener('loadedmetadata', onReady);
+            bg.load();
+            // Also trigger play immediately while still inside visibilitychange transition window
+            bg.play().catch(() => {});
+          }
+          return;
+        }
+
+        // Fallback when no background audio stream was found: retry YouTube iframe play
+        resumeTimer = window.setTimeout(() => {
+          if (!userWantsPlayingRef.current || suspendMediaSession || !playerRef.current) return;
+          try {
+            const st = playerRef.current.getPlayerState?.();
+            if (typeof window.YT !== 'undefined' && st === window.YT.PlayerState.PAUSED) {
+              playerRef.current.playVideo();
+            }
+          } catch {
+            // ignore
           }
         }, 350);
+        secondaryTimer = window.setTimeout(() => {
+          if (!userWantsPlayingRef.current || suspendMediaSession || !playerRef.current) return;
+          try {
+            const st = playerRef.current.getPlayerState?.();
+            if (typeof window.YT !== 'undefined' && st === window.YT.PlayerState.PAUSED) {
+              playerRef.current.playVideo();
+            }
+          } catch {
+            // ignore
+          }
+        }, 1100);
+      } else if (document.visibilityState === 'visible' && bgHandoffActiveRef.current) {
+        // Returning to foreground — seamlessly hand position back to YouTube player with zero double audio
+        const bg = bgHandoffAudioRef.current;
+        const bgPos = bg && Number.isFinite(bg.currentTime) ? bg.currentTime : currentTimeRef.current;
+        const stillPlaying = Boolean(bg && !bg.paused && userWantsPlayingRef.current);
+
+        bgHandoffActiveRef.current = false;
+        if (bg && !bg.paused) {
+          bg.pause();
+        }
+        setCurrentTime(bgPos);
+
+        if (!useHtmlAudio && activeTrack) {
+          if (playerRef.current && playerReady) {
+            try {
+              playerRef.current.seekTo(bgPos, true);
+              if (stillPlaying) {
+                playerRef.current.playVideo();
+                setIsPlaying(true);
+              }
+            } catch {
+              // ignore
+            }
+          } else if (stillPlaying) {
+            pendingPlayRef.current = true;
+            setPlayerMounted(true);
+          }
+        }
       }
     };
+
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       if (resumeTimer !== null) window.clearTimeout(resumeTimer);
+      if (secondaryTimer !== null) window.clearTimeout(secondaryTimer);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [useHtmlAudio, suspendMediaSession]);
+  }, [useHtmlAudio, suspendMediaSession, playbackBlocked, activeTrack, isMuted, volume, playerReady]);
 
   // Full OS Media Session notification & lock-screen controls (Play, Pause, ±10s Seek, Next/Prev)
   useEffect(() => {
+    if (playbackBlocked) {
+      backgroundKeepAlive.updateMediaSession(null);
+      return;
+    }
     if (suspendMediaSession || !activeTrack) return;
     const seekAbsolute = (targetSec: number) => {
       const clamped = Math.max(0, duration > 0 ? Math.min(duration, targetSec) : targetSec);
       setCurrentTime(clamped);
-      if (useHtmlAudio && audioRef.current) {
+      if (bgHandoffActiveRef.current && bgHandoffAudioRef.current) {
+        bgHandoffAudioRef.current.currentTime = clamped;
+      } else if (useHtmlAudio && audioRef.current) {
         audioRef.current.currentTime = clamped;
       } else {
         playerRef.current?.seekTo(clamped, true);
@@ -838,6 +1412,7 @@ export function VerticalFeed({
       onSeekTo: seekAbsolute,
     });
   }, [
+    playbackBlocked,
     suspendMediaSession,
     activeTrack,
     feedTitle,
@@ -852,9 +1427,9 @@ export function VerticalFeed({
 
   // Sync live timeline progress to OS media notification scrubber
   useEffect(() => {
-    if (suspendMediaSession || !activeTrack || duration <= 0) return;
+    if (playbackBlocked || suspendMediaSession || !activeTrack || duration <= 0) return;
     backgroundKeepAlive.updatePositionState(currentTime, duration, 1);
-  }, [suspendMediaSession, activeTrack, currentTime, duration]);
+  }, [playbackBlocked, suspendMediaSession, activeTrack, currentTime, duration]);
 
   if (loading && tracks.length === 0) {
     if (!isVisible) return null;
@@ -901,6 +1476,9 @@ export function VerticalFeed({
   };
 
   const progressPct = duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
+  const showingActiveVideo = Boolean(
+    activeTrack && videoVisible && !isUploadedTrack && !usingOfflineAudio && playerMounted
+  );
 
   return (
     <>
@@ -912,18 +1490,42 @@ export function VerticalFeed({
             : 'fixed top-14 left-0 right-0 h-[calc(100dvh-7rem)] overflow-hidden bg-[#0A0A0C] flex opacity-0 pointer-events-none z-0'
         }
       >
-        {/* Ambient Blurred Backdrop (disabled when Data Saver is active) */}
-        {activeTrack && !settings.dataSaver && (
-          <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-            <img
-              src={activeTrack.thumbnail}
-              alt=""
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover scale-110 blur-3xl opacity-25 transition-opacity duration-500"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/40 to-black/80" />
-          </div>
-        )}
+        {/* Fast zero-blur editorial gradient backdrop (avoids expensive per-frame GPU blur-3xl compositing on mobile) */}
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#171219] via-[#0A0A0C] to-[#08080A]"
+          aria-hidden="true"
+        />
+
+        {/* Persistent Native HTML5 Background Audio Handoff element (preload="none" so it never steals foreground startup bandwidth) */}
+        <audio
+          ref={bgHandoffAudioRef}
+          preload="none"
+          playsInline
+          onTimeUpdate={(e) => {
+            if (bgHandoffActiveRef.current) {
+              const t = e.currentTarget.currentTime;
+              if (Math.abs(t - currentTimeRef.current) >= 0.75) {
+                setCurrentTime(t);
+              }
+            }
+          }}
+          onLoadedMetadata={(e) => {
+            if (bgHandoffActiveRef.current && Number.isFinite(e.currentTarget.duration) && e.currentTarget.duration > 0) {
+              setDuration(e.currentTarget.duration);
+            }
+          }}
+          onEnded={() => {
+            if (!bgHandoffActiveRef.current) return;
+            bgHandoffActiveRef.current = false;
+            setIsPlaying(false);
+            if (autoAdvanceSettingRef.current && activeIndex + 1 < tracks.length) {
+              scrollToIndex(activeIndex + 1, true);
+            } else {
+              userWantsPlayingRef.current = false;
+            }
+          }}
+          className="hidden"
+        />
 
         {/* Hidden HTML5 Audio element for uploaded local audio tracks & offline downloaded songs */}
         {activeTrack && activeAudioSrc && (
@@ -959,7 +1561,12 @@ export function VerticalFeed({
               }
               setIsPlaying(false);
             }}
-            onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+            onTimeUpdate={(e) => {
+              const t = e.currentTarget.currentTime;
+              if (Math.abs(t - currentTimeRef.current) >= 0.75) {
+                setCurrentTime(t);
+              }
+            }}
             onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
             onEnded={() => {
               setIsPlaying(false);
@@ -972,13 +1579,46 @@ export function VerticalFeed({
           />
         )}
 
-      {/* Main Vertical Scrolling Video / Audio Feed */}
-      <div
-        ref={containerRef}
-        className="relative z-10 flex-1 h-full overflow-y-scroll snap-y snap-mandatory no-scrollbar"
-      >
+      {/* Feed Stage Wrapper: hosts ONE persistent YouTube player behind the snap scroll list for zero-teardown instant switching */}
+      <div className="relative z-10 flex-1 h-full overflow-hidden">
+        {/* Persistent single YouTube IFrame host (never unmounted between swipes; pointer-events-none so vertical touch swipes never jam!) */}
+        <div
+          aria-hidden={!showingActiveVideo}
+          className={`absolute inset-0 flex items-center justify-center lg:py-4 lg:px-6 pointer-events-none transition-opacity duration-200 ${
+            showingActiveVideo ? 'opacity-100 z-[5]' : 'opacity-0 z-0'
+          }`}
+        >
+          <div className="relative w-full h-full lg:max-w-[820px] lg:rounded-2xl overflow-hidden bg-black">
+            <div
+              ref={playerContainerRef}
+              className="w-full h-full [&>iframe]:w-full [&>iframe]:h-full"
+            />
+          </div>
+        </div>
+
+        {/* Main Vertical Scrolling Video / Audio Feed */}
+        <div
+          ref={containerRef}
+          className="relative z-10 w-full h-full overflow-y-scroll snap-y snap-mandatory no-scrollbar overscroll-y-contain touch-pan-y"
+        >
         {tracks.map((track, idx) => {
           const isActive = idx === activeIndex;
+          const isNearActive = Math.abs(idx - activeIndex) <= 1;
+
+          // Virtualize off-screen slides beyond prev/current/next so scrolling stays 60/120fps with tiny DOM
+          if (!isNearActive) {
+            return (
+              <section
+                key={`${track.videoId}-${idx}`}
+                ref={(el) => {
+                  slideRefs.current[idx] = el as HTMLDivElement | null;
+                }}
+                data-slide-index={idx}
+                className="relative h-full w-full snap-start snap-always bg-[#0D0D11] [contain:strict]"
+              />
+            );
+          }
+
           const isLiked = likedIds.has(track.videoId);
           const isSaved = savedIds.has(track.videoId);
           const isDownloaded = downloadedIds.has(track.videoId);
@@ -996,23 +1636,17 @@ export function VerticalFeed({
                 slideRefs.current[idx] = el as HTMLDivElement | null;
               }}
               data-slide-index={idx}
-              className="relative h-full w-full snap-start snap-always flex items-center justify-center lg:py-4 lg:px-6"
+              className="relative h-full w-full snap-start snap-always flex items-center justify-center lg:py-4 lg:px-6 [contain:layout_paint]"
             >
-              {/* Player Stage Frame */}
-              <div className="relative w-full h-full lg:max-w-[820px] lg:rounded-2xl overflow-hidden bg-[#101014] lg:border lg:border-white/10 lg:shadow-2xl flex items-center justify-center">
-                {/* Underlying YouTube IFrame Player (only mounted when played/video enabled; visually revealed only when videoVisible is true) */}
-                {isActive && !trackIsUpload && !trackIsOfflineNow && playerMounted && (
-                  <div
-                    ref={playerContainerRef}
-                    className={`absolute inset-0 w-full h-full [&>iframe]:w-full [&>iframe]:h-full transition-opacity duration-300 ${
-                      showingVideoNow ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none z-0'
-                    }`}
-                  />
-                )}
-
+              {/* Player Stage Frame (becomes transparent when video is active so persistent YouTube player behind shows cleanly) */}
+              <div
+                className={`relative w-full h-full lg:max-w-[820px] lg:rounded-2xl overflow-hidden lg:border lg:border-white/10 lg:shadow-2xl flex items-center justify-center ${
+                  showingVideoNow ? 'bg-transparent' : 'bg-[#101014]'
+                }`}
+              >
                 {/* Audio-First Editorial Artwork Poster Stage (shown whenever video viewing is OFF) */}
                 <div
-                  className={`absolute inset-0 w-full h-full transition-opacity duration-300 ${
+                  className={`absolute inset-0 w-full h-full transition-opacity duration-200 ${
                     showingVideoNow ? 'opacity-0 pointer-events-none' : 'opacity-100 z-10'
                   }`}
                 >
@@ -1020,10 +1654,10 @@ export function VerticalFeed({
                     src={track.thumbnail}
                     alt={track.title}
                     className={`w-full h-full object-cover ${
-                      settings.dataSaver ? 'opacity-70' : 'opacity-45 scale-105 blur-md'
+                      settings.dataSaver ? 'opacity-35' : 'opacity-25'
                     }`}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-[#0A0A0C]/65 to-black/92" />
+                  <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-[#0A0A0C]/75 to-black/95" />
 
                   {/* Centered Album Artwork Card */}
                   <div className="absolute inset-0 flex flex-col items-center justify-center px-16 pb-20 pointer-events-none">
@@ -1072,7 +1706,7 @@ export function VerticalFeed({
                         }}
                         aria-label="Rewind 10 seconds"
                         title="Back 10 seconds"
-                        className="w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-black/60 hover:bg-black/80 active:scale-90 backdrop-blur-md border border-white/25 text-white flex flex-col items-center justify-center transition-all shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3B5C]"
+                        className="w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-black/65 border border-white/25 text-white flex flex-col items-center justify-center transition-all shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3B5C]"
                       >
                         <RotateCcw className="w-4 h-4" />
                         <span className="text-[10px] font-mono font-bold leading-none mt-0.5">10s</span>
@@ -1086,7 +1720,7 @@ export function VerticalFeed({
                           handleTogglePlayPause();
                         }}
                         aria-label={isPlaying ? 'Pause playback' : 'Play track'}
-                        className={`w-16 h-16 rounded-full bg-black/65 backdrop-blur-md border border-white/25 text-white flex items-center justify-center transition-all duration-150 active:scale-95 shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3B5C] ${
+                        className={`w-16 h-16 rounded-full bg-black/65 border border-white/25 text-white flex items-center justify-center transition-all duration-150 active:scale-95 shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3B5C] ${
                           isPlaying
                             ? 'hover:bg-black/80'
                             : 'hover:bg-[#FF3B5C] hover:border-[#FF3B5C]'
@@ -1108,7 +1742,7 @@ export function VerticalFeed({
                         }}
                         aria-label="Forward 10 seconds"
                         title="Forward 10 seconds"
-                        className="w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-black/60 hover:bg-black/80 active:scale-90 backdrop-blur-md border border-white/25 text-white flex flex-col items-center justify-center transition-all shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3B5C]"
+                        className="w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-black/65 border border-white/25 text-white flex flex-col items-center justify-center transition-all shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3B5C]"
                       >
                         <RotateCw className="w-4 h-4" />
                         <span className="text-[10px] font-mono font-bold leading-none mt-0.5">10s</span>
@@ -1133,7 +1767,7 @@ export function VerticalFeed({
                         type="button"
                         onClick={onOpenFeedSetup}
                         aria-label="Open Home Feed Setup"
-                        className="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 border border-white/20 bg-black/55 hover:bg-black/75 text-white backdrop-blur-md transition-colors whitespace-nowrap shrink-0"
+                        className="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 border border-white/20 bg-black/55 hover:bg-black/75 text-white transition-colors whitespace-nowrap shrink-0"
                       >
                         <SlidersHorizontal className="w-3.5 h-3.5" />
                         <span className="hidden sm:inline">Tune Feed</span>
@@ -1146,7 +1780,7 @@ export function VerticalFeed({
                         type="button"
                         onClick={handleToggleVideoView}
                         aria-pressed={videoVisible}
-                        className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 border backdrop-blur-md transition-colors whitespace-nowrap shrink-0 ${
+                        className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 border transition-colors whitespace-nowrap shrink-0 ${
                           videoVisible
                             ? 'bg-[#FF3B5C] text-white border-[#FF3B5C] hover:bg-[#e82d4d]'
                             : 'bg-black/55 text-white border-white/20 hover:bg-black/75'
@@ -1250,7 +1884,7 @@ export function VerticalFeed({
                 {/* Right-Hand Action Column Overlay (bounded below top strip so buttons never collide) */}
                 <div className="absolute right-2.5 sm:right-4 top-16 bottom-4 z-30 flex flex-col items-center justify-end gap-1.5 overflow-y-auto no-scrollbar pointer-events-auto">
                   {/* Previous / Next Track Controls */}
-                  <div className="flex flex-col items-center bg-black/50 backdrop-blur-md rounded-2xl border border-white/10 p-0.5 mb-1">
+                  <div className="flex flex-col items-center bg-black/50 rounded-2xl border border-white/10 p-0.5 mb-1">
                     <button
                       type="button"
                       disabled={idx === 0}
@@ -1276,7 +1910,7 @@ export function VerticalFeed({
                     type="button"
                     onClick={() => onToggleLike(track)}
                     aria-label={isLiked ? 'Unlike track' : 'Like track'}
-                    className="flex flex-col items-center justify-center min-w-[46px] min-h-[46px] rounded-2xl bg-black/45 backdrop-blur-md border border-white/10 text-white hover:bg-black/65 transition-colors px-1.5 py-1.5"
+                    className="flex flex-col items-center justify-center min-w-[46px] min-h-[46px] rounded-2xl bg-black/60 border border-white/10 text-white hover:bg-black/65 transition-colors px-1.5 py-1.5"
                   >
                     <Heart
                       className={`w-5 h-5 transition-transform duration-150 ${
@@ -1293,7 +1927,7 @@ export function VerticalFeed({
                     type="button"
                     onClick={() => onOpenComments(track)}
                     aria-label="Open comments"
-                    className="flex flex-col items-center justify-center min-w-[46px] min-h-[46px] rounded-2xl bg-black/45 backdrop-blur-md border border-white/10 text-white hover:bg-black/65 transition-colors px-1.5 py-1.5"
+                    className="flex flex-col items-center justify-center min-w-[46px] min-h-[46px] rounded-2xl bg-black/60 border border-white/10 text-white hover:bg-black/65 transition-colors px-1.5 py-1.5"
                   >
                     <MessageCircle className="w-5 h-5" />
                     <span className="text-[10px] font-mono tabular-nums text-white/85 mt-0.5">
@@ -1306,7 +1940,7 @@ export function VerticalFeed({
                     type="button"
                     onClick={() => onToggleSave(track)}
                     aria-label={isSaved ? 'Remove from saved library' : 'Save track'}
-                    className="flex flex-col items-center justify-center min-w-[46px] min-h-[46px] rounded-2xl bg-black/45 backdrop-blur-md border border-white/10 text-white hover:bg-black/65 transition-colors px-1.5 py-1.5"
+                    className="flex flex-col items-center justify-center min-w-[46px] min-h-[46px] rounded-2xl bg-black/60 border border-white/10 text-white hover:bg-black/65 transition-colors px-1.5 py-1.5"
                   >
                     <Bookmark
                       className={`w-5 h-5 ${isSaved ? 'fill-amber-400 text-amber-400' : 'text-white'}`}
@@ -1319,7 +1953,7 @@ export function VerticalFeed({
                     onClick={() => onOpenPlaylistPicker(track)}
                     aria-label="Add to playlist"
                     title="Add to playlist"
-                    className="flex flex-col items-center justify-center min-w-[46px] min-h-[46px] rounded-2xl bg-black/45 backdrop-blur-md border border-white/10 text-white hover:bg-black/65 transition-colors px-1.5 py-1.5"
+                    className="flex flex-col items-center justify-center min-w-[46px] min-h-[46px] rounded-2xl bg-black/60 border border-white/10 text-white hover:bg-black/65 transition-colors px-1.5 py-1.5"
                   >
                     <ListPlus className="w-5 h-5" />
                     <span className="text-[10px] text-white/80 mt-0.5">Playlist</span>
@@ -1331,7 +1965,7 @@ export function VerticalFeed({
                     onClick={() => onOpenShare(track)}
                     aria-label="Share track to phone apps"
                     title="Share to phone apps"
-                    className="flex flex-col items-center justify-center min-w-[46px] min-h-[46px] rounded-2xl bg-black/45 backdrop-blur-md border border-white/10 text-white hover:bg-black/65 transition-colors px-1.5 py-1.5"
+                    className="flex flex-col items-center justify-center min-w-[46px] min-h-[46px] rounded-2xl bg-black/60 border border-white/10 text-white hover:bg-black/65 transition-colors px-1.5 py-1.5"
                   >
                     <Share2 className="w-5 h-5" />
                     <span className="text-[10px] text-white/80 mt-0.5">Share</span>
@@ -1358,7 +1992,7 @@ export function VerticalFeed({
                           ? 'Stored in Library · Downloads (available offline)'
                           : 'Download song inside RECO Pro for offline listening'
                     }
-                    className={`flex flex-col items-center justify-center min-w-[46px] min-h-[46px] rounded-2xl backdrop-blur-md border transition-colors px-1.5 py-1.5 disabled:opacity-70 ${
+                    className={`flex flex-col items-center justify-center min-w-[46px] min-h-[46px] rounded-2xl border transition-colors px-1.5 py-1.5 disabled:opacity-70 ${
                       isDownloaded
                         ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/30'
                         : 'bg-black/45 border-white/10 text-white hover:bg-black/65'
@@ -1379,7 +2013,7 @@ export function VerticalFeed({
                   {/* Volume Control with interactive slider popover */}
                   <div className="relative">
                     {showVolumePopover && isActive && (
-                      <div className="absolute right-13 bottom-0 p-3 rounded-2xl bg-[#141418]/95 backdrop-blur-md border border-white/15 flex items-center gap-3 shadow-xl">
+                      <div className="absolute right-13 bottom-0 p-3 rounded-2xl bg-[#141418]/95 border border-white/15 flex items-center gap-3 shadow-xl">
                         <input
                           type="range"
                           min={0}
@@ -1409,7 +2043,7 @@ export function VerticalFeed({
                       }}
                       aria-label="Volume control"
                       title="Click to open volume slider, click again to mute"
-                      className="flex items-center justify-center w-11 h-11 rounded-2xl bg-black/45 backdrop-blur-md border border-white/10 text-white hover:bg-black/65 transition-colors"
+                      className="flex items-center justify-center w-11 h-11 rounded-2xl bg-black/60 border border-white/10 text-white hover:bg-black/65 transition-colors"
                     >
                       {isMuted || volume === 0 ? (
                         <VolumeX className="w-5 h-5 text-[#FF3B5C]" />
@@ -1429,6 +2063,7 @@ export function VerticalFeed({
             Loading more tracks…
           </div>
         )}
+        </div>
       </div>
 
       {/* Desktop Right-Side Queue Rail */}
@@ -1557,4 +2192,4 @@ export function VerticalFeed({
       )}
     </>
   );
-}
+});

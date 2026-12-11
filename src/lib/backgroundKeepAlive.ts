@@ -11,6 +11,14 @@
  *  4. Full Web Media Session API metadata, transport handlers, and live scrubber position
  */
 
+import {
+  isNativeAndroidApp,
+  registerNativeAndroidMediaActionListener,
+  requestNativeAndroidNotificationPermission,
+  syncNativeAndroidMediaSession,
+  type NativeMediaActionEvent,
+} from './nativeAndroidMedia';
+
 interface WakeLockSentinelLike {
   released: boolean;
   release: () => Promise<void>;
@@ -93,13 +101,44 @@ class BackgroundKeepAliveManager {
   private visibilityListenerBound = false;
   private swMessageListenerBound = false;
   private gesturePrimeBound = false;
+  private nativeMediaListenerBound = false;
 
   private latestSession: MediaSessionMetadataInput | null = null;
   private lastPositionSec = 0;
   private lastDurationSec = 0;
 
+  private handleNativeMediaAction = (event: NativeMediaActionEvent) => {
+    if (!this.latestSession || !event?.action) return;
+    switch (event.action) {
+      case 'play':
+        this.latestSession.onPlay?.();
+        break;
+      case 'pause':
+        this.latestSession.onPause?.();
+        break;
+      case 'stop':
+        this.latestSession.onStop?.();
+        break;
+      case 'next':
+        this.latestSession.onNextTrack?.();
+        break;
+      case 'previous':
+        this.latestSession.onPreviousTrack?.();
+        break;
+      case 'seek':
+        if (typeof event.positionSec === 'number' && Number.isFinite(event.positionSec)) {
+          this.latestSession.onSeekTo?.(event.positionSec);
+        }
+        break;
+      default:
+        break;
+    }
+  };
+
   private handleVisibilityChange = () => {
     if (this.activeReasons.size === 0 && this.latestSession?.playbackState !== 'playing') return;
+
+    const nativeAndroid = isNativeAndroidApp();
 
     if (document.visibilityState === 'hidden') {
       // App was just minimized or screen locked — reinforce OS audio anchor & Service Worker continuity
@@ -109,7 +148,7 @@ class BackgroundKeepAliveManager {
         type: 'AUDIO_KEEPALIVE_PING',
         ts: Date.now(),
       });
-      if (this.latestSession?.playbackState === 'playing') {
+      if (!nativeAndroid && this.latestSession?.playbackState === 'playing') {
         this.postToServiceWorker({
           type: 'SHOW_BG_PLAYBACK_NOTIFICATION',
           payload: {
@@ -124,7 +163,9 @@ class BackgroundKeepAliveManager {
     } else if (document.visibilityState === 'visible') {
       void this.acquireWakeLock();
       this.resumeAudioContext();
-      this.postToServiceWorker({ type: 'CLEAR_BG_PLAYBACK_NOTIFICATION' });
+      if (!nativeAndroid) {
+        this.postToServiceWorker({ type: 'CLEAR_BG_PLAYBACK_NOTIFICATION' });
+      }
       if (this.latestSession?.playbackState === 'playing') {
         this.ensureAudioAnchorPlaying();
       }
@@ -186,6 +227,10 @@ class BackgroundKeepAliveManager {
       window.addEventListener('pointerdown', this.handleFirstUserGesture, { passive: true });
       this.gesturePrimeBound = true;
     }
+    if (isNativeAndroidApp() && !this.nativeMediaListenerBound) {
+      registerNativeAndroidMediaActionListener(this.handleNativeMediaAction);
+      this.nativeMediaListenerBound = true;
+    }
   }
 
   /**
@@ -212,7 +257,10 @@ class BackgroundKeepAliveManager {
     this.startSilentAudioLoop();
 
     let notifications: 'granted' | 'denied' | 'default' | 'unsupported' = 'unsupported';
-    if (typeof window !== 'undefined' && 'Notification' in window) {
+    if (isNativeAndroidApp()) {
+      const requested = await requestNativeAndroidNotificationPermission();
+      notifications = requested ? 'granted' : 'default';
+    } else if (typeof window !== 'undefined' && 'Notification' in window) {
       notifications = window.Notification.permission;
       if (notifications === 'default') {
         try {
@@ -444,16 +492,22 @@ class BackgroundKeepAliveManager {
     this.ensureGlobalListeners();
     this.latestSession = input;
 
+    const nativeAndroid = isNativeAndroidApp();
+
     if (!input) {
       this.pauseAudioAnchor();
-      this.postToServiceWorker({ type: 'CLEAR_BG_PLAYBACK_NOTIFICATION' });
-      this.postToServiceWorker({
-        type: 'AUDIO_SESSION_UPDATE',
-        payload: {
-          active: false,
-          playbackState: 'none',
-        },
-      });
+      if (nativeAndroid) {
+        syncNativeAndroidMediaSession(null);
+      } else {
+        this.postToServiceWorker({ type: 'CLEAR_BG_PLAYBACK_NOTIFICATION' });
+        this.postToServiceWorker({
+          type: 'AUDIO_SESSION_UPDATE',
+          payload: {
+            active: false,
+            playbackState: 'none',
+          },
+        });
+      }
     } else {
       if (input.playbackState === 'playing') {
         this.ensureAudioAnchorPlaying();
@@ -461,28 +515,60 @@ class BackgroundKeepAliveManager {
         if (this.activeReasons.size === 0) {
           this.pauseAudioAnchor();
         }
-        this.postToServiceWorker({ type: 'CLEAR_BG_PLAYBACK_NOTIFICATION' });
+        if (!nativeAndroid) {
+          this.postToServiceWorker({ type: 'CLEAR_BG_PLAYBACK_NOTIFICATION' });
+        }
       }
-      this.postToServiceWorker({
-        type: 'AUDIO_SESSION_UPDATE',
-        payload: {
-          active: input.playbackState === 'playing',
-          playbackState: input.playbackState ?? 'paused',
+
+      if (nativeAndroid) {
+        syncNativeAndroidMediaSession({
           title: input.title,
           artist: input.artist || 'RECO Pro',
           album: input.album || 'RECO Pro',
           artworkUrl: input.artworkUrl,
+          isPlaying: input.playbackState === 'playing',
           positionSec: this.lastPositionSec,
           durationSec: this.lastDurationSec,
-        },
-      });
+        });
+      } else {
+        this.postToServiceWorker({
+          type: 'AUDIO_SESSION_UPDATE',
+          payload: {
+            active: input.playbackState === 'playing',
+            playbackState: input.playbackState ?? 'paused',
+            title: input.title,
+            artist: input.artist || 'RECO Pro',
+            album: input.album || 'RECO Pro',
+            artworkUrl: input.artworkUrl,
+            positionSec: this.lastPositionSec,
+            durationSec: this.lastDurationSec,
+          },
+        });
+      }
     }
+
+    // In the native Android Capacitor APK, RecoMediaPlaybackService owns the OS MediaSession
+    // and notification bar directly so no secondary WebView/Chrome media bar appears.
+    if (nativeAndroid) return;
 
     if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
     const ms = navigator.mediaSession;
     try {
       if (!input) {
         ms.playbackState = 'none';
+        try {
+          ms.metadata = null;
+        } catch {
+          // ignore on browsers that disallow null metadata
+        }
+        this.safeSetActionHandler('play', null);
+        this.safeSetActionHandler('pause', null);
+        this.safeSetActionHandler('stop', null);
+        this.safeSetActionHandler('nexttrack', null);
+        this.safeSetActionHandler('previoustrack', null);
+        this.safeSetActionHandler('seekbackward', null);
+        this.safeSetActionHandler('seekforward', null);
+        this.safeSetActionHandler('seekto', null);
         return;
       }
       if (typeof MediaMetadata !== 'undefined') {
@@ -544,6 +630,24 @@ class BackgroundKeepAliveManager {
     const safePos = Math.max(0, Math.min(duration, Number.isFinite(position) ? position : 0));
     this.lastPositionSec = safePos;
     this.lastDurationSec = duration;
+
+    if (isNativeAndroidApp()) {
+      if (this.latestSession) {
+        syncNativeAndroidMediaSession(
+          {
+            title: this.latestSession.title,
+            artist: this.latestSession.artist || 'RECO Pro',
+            album: this.latestSession.album || 'RECO Pro',
+            artworkUrl: this.latestSession.artworkUrl,
+            isPlaying: this.latestSession.playbackState === 'playing',
+            positionSec: safePos,
+            durationSec: duration,
+          },
+          { positionOnly: true }
+        );
+      }
+      return;
+    }
 
     if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
     const ms = navigator.mediaSession;

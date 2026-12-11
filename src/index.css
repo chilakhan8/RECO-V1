@@ -10,7 +10,8 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
+    overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
   }
 

@@ -105,6 +105,7 @@ interface ChatSectionProps {
   helpNonce?: number;
   onRefreshSystemStatus?: () => void;
   hasBottomMiniPlayer?: boolean;
+  playbackBlocked?: boolean;
 }
 
 export function ChatSection({
@@ -122,6 +123,7 @@ export function ChatSection({
   groupMessages = {},
   activeRoom,
   hasActiveCall = false,
+  playbackBlocked = false,
   roomInvites,
   onToggleFriend,
   onLoadDmThread,
@@ -341,7 +343,7 @@ export function ChatSection({
   /* ---------------- Persistent Layout (LiveRoomView stays mounted when minimized so audio/voice/video never drop!) ---------------- */
   return (
     <>
-      {activeRoom && (
+      {activeRoom && !playbackBlocked && (
         <div className={showingLiveRoom ? '' : 'hidden'}>
           <LiveRoomView
             room={activeRoom}
@@ -418,7 +420,7 @@ export function ChatSection({
           <FriendProfileView
             user={viewingProfile}
             defaultVolume={defaultVolume}
-            suspendStatusPlayback={Boolean(hasActiveCall || activeRoom)}
+            suspendStatusPlayback={Boolean(hasActiveCall || activeRoom || playbackBlocked)}
             onBack={() => setViewingProfile(null)}
             onToggleFriend={handleToggleFriendLocal}
             onOpenDm={handleOpenDm}

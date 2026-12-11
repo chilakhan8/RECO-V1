@@ -142,6 +142,7 @@ export function useSocialRealtime({
     unreadWarnings: 0,
     unreadHelpReplies: 0,
   });
+  const [systemStatusResolved, setSystemStatusResolved] = useState(false);
   const [systemWarningNonce, setSystemWarningNonce] = useState(0);
   const [systemHelpNonce, setSystemHelpNonce] = useState(0);
 
@@ -151,16 +152,27 @@ export function useSocialRealtime({
       setSystemStatus(status);
     } catch {
       // keep last known status
+    } finally {
+      setSystemStatusResolved(true);
     }
   }, []);
 
   useEffect(() => {
     if (!enabled) return;
-    void refreshSystemStatus();
+    setSystemStatusResolved(false);
+    const fallbackTimer = window.setTimeout(() => {
+      setSystemStatusResolved(true);
+    }, 2500);
+    void refreshSystemStatus().finally(() => {
+      window.clearTimeout(fallbackTimer);
+    });
     const timer = window.setInterval(() => {
       void refreshSystemStatus();
     }, 30_000);
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearTimeout(fallbackTimer);
+      window.clearInterval(timer);
+    };
   }, [enabled, scopeKey, refreshSystemStatus]);
 
   const wsRef = useRef<WebSocket | null>(null);
@@ -2069,6 +2081,7 @@ export function useSocialRealtime({
     roomKickUser,
     roomBlockUser,
     systemStatus,
+    systemStatusResolved,
     refreshSystemStatus,
     systemWarningNonce,
     systemHelpNonce,

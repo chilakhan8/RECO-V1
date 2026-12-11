@@ -97,11 +97,11 @@ const TIME_OF_DAY_PROFILES: Record<TimeOfDaySlot, TimeOfDayProfile> = {
     reasonPrefix: 'Morning Mix · Fresh soulful start to your day',
     preferredMoods: ['chill', 'focus'],
     queries: [
-      { query: 'morning refreshing hindi acoustic soulful songs official video', language: 'Hindi', genre: 'Morning Acoustic' },
-      { query: 'morning bengali rabindra sangeet fresh bangla songs official', language: 'Bengali', genre: 'Morning Bangla' },
-      { query: 'good morning feel good english acoustic pop songs official video', language: 'English', genre: 'Morning Pop' },
-      { query: 'peaceful morning sufi classical bollywood songs official', language: 'Hindi', genre: 'Morning Sufi' },
-      { query: 'morning refreshing punjabi telugu marathi melody songs official', language: 'Punjabi', genre: 'Morning Melody' },
+      { query: 'morning refreshing new hindi acoustic indie songs 2024 2025 official', language: 'Hindi', genre: 'Morning Acoustic' },
+      { query: 'morning fresh new bangla indie pop songs 2024 2025 official', language: 'Bengali', genre: 'Morning Bangla' },
+      { query: 'good morning feel good new english pop songs 2024 2025 official', language: 'English', genre: 'Morning Pop' },
+      { query: 'morning chill hindi unplugged lofi new version songs 2024 2025', language: 'Hindi', genre: 'Morning Chill' },
+      { query: 'morning refreshing new punjabi telugu marathi songs 2024 2025 official', language: 'Punjabi', genre: 'Morning Melody' },
     ],
   },
   noon: {
@@ -109,11 +109,11 @@ const TIME_OF_DAY_PROFILES: Record<TimeOfDaySlot, TimeOfDayProfile> = {
     reasonPrefix: 'Noon Mix · Upbeat midday energy & hits',
     preferredMoods: ['party', 'workout'],
     queries: [
-      { query: 'upbeat hindi dance pop feel good hit songs official music video', language: 'Hindi', genre: 'Midday Hits' },
+      { query: 'upbeat new hindi dance pop hit songs 2024 2025 official music video', language: 'Hindi', genre: 'Midday Hits' },
       { query: 'energetic english pop top chart songs official music video 2025', language: 'English', genre: 'Midday Pop' },
-      { query: 'upbeat punjabi bhangra pop trending hit songs official video', language: 'Punjabi', genre: 'Midday Punjabi' },
-      { query: 'trending bangla upbeat modern songs official music video', language: 'Bengali', genre: 'Midday Bangla' },
-      { query: 'telugu tamil energetic hit songs official music video', language: 'Telugu', genre: 'Midday Tollywood' },
+      { query: 'upbeat punjabi bhangra pop trending hit songs 2025 official video', language: 'Punjabi', genre: 'Midday Punjabi' },
+      { query: 'trending bangla upbeat modern songs 2024 2025 official music video', language: 'Bengali', genre: 'Midday Bangla' },
+      { query: 'telugu tamil energetic hit songs 2025 official music video', language: 'Telugu', genre: 'Midday Tollywood' },
     ],
   },
   afternoon: {
@@ -121,11 +121,11 @@ const TIME_OF_DAY_PROFILES: Record<TimeOfDaySlot, TimeOfDayProfile> = {
     reasonPrefix: 'Afternoon Mix · Breezy indie & mellow grooves',
     preferredMoods: ['lofi', 'focus', 'chill'],
     queries: [
-      { query: 'afternoon chill hindi indie acoustic lofi songs official video', language: 'Hindi', genre: 'Afternoon Indie' },
-      { query: 'afternoon mellow bangla acoustic indie songs official video', language: 'Bengali', genre: 'Afternoon Bangla' },
-      { query: 'chill afternoon english indie pop lo-fi groove songs official video', language: 'English', genre: 'Afternoon Chill' },
-      { query: 'soothing marathi telugu acoustic melody songs official video', language: 'Marathi', genre: 'Afternoon Melody' },
-      { query: 'work focus bollywood unplugged acoustic songs official', language: 'Hindi', genre: 'Unplugged Focus' },
+      { query: 'afternoon chill new hindi indie acoustic lofi songs 2024 2025', language: 'Hindi', genre: 'Afternoon Indie' },
+      { query: 'afternoon mellow new bangla acoustic indie songs 2024 2025 official', language: 'Bengali', genre: 'Afternoon Bangla' },
+      { query: 'chill afternoon english indie pop lo-fi groove songs 2025 official', language: 'English', genre: 'Afternoon Chill' },
+      { query: 'soothing new marathi telugu acoustic melody songs 2024 2025 official', language: 'Marathi', genre: 'Afternoon Melody' },
+      { query: 'new bollywood unplugged acoustic lofi version songs 2024 2025', language: 'Hindi', genre: 'Unplugged Focus' },
     ],
   },
   evening: {
@@ -133,11 +133,11 @@ const TIME_OF_DAY_PROFILES: Record<TimeOfDaySlot, TimeOfDayProfile> = {
     reasonPrefix: 'Evening Mix · Golden-hour chai & sunset vibes',
     preferredMoods: ['chill', 'lofi'],
     queries: [
-      { query: 'evening romantic hindi chai time soulful songs official video', language: 'Hindi', genre: 'Evening Romantic' },
-      { query: 'evening bengali romantic sunset songs anupam roy arijit official', language: 'Bengali', genre: 'Evening Bangla' },
-      { query: 'golden hour sunset drive english r&b pop songs official video', language: 'English', genre: 'Sunset Drive' },
-      { query: 'evening smooth punjabi romantic melody songs official video', language: 'Punjabi', genre: 'Evening Punjabi' },
-      { query: 'sunset chill tamil telugu romantic hit songs official video', language: 'Tamil', genre: 'Evening Melody' },
+      { query: 'evening romantic new hindi indie soulful songs 2024 2025 official', language: 'Hindi', genre: 'Evening Romantic' },
+      { query: 'evening new bengali romantic indie songs 2024 2025 official', language: 'Bengali', genre: 'Evening Bangla' },
+      { query: 'golden hour sunset drive new english r&b pop songs 2025 official', language: 'English', genre: 'Sunset Drive' },
+      { query: 'evening smooth new punjabi romantic melody songs 2024 2025 official', language: 'Punjabi', genre: 'Evening Punjabi' },
+      { query: 'sunset chill new tamil telugu romantic hit songs 2024 2025 official', language: 'Tamil', genre: 'Evening Melody' },
     ],
   },
   night: {
@@ -145,11 +145,11 @@ const TIME_OF_DAY_PROFILES: Record<TimeOfDaySlot, TimeOfDayProfile> = {
     reasonPrefix: 'Night Mix · Romantic slow jams & night drive',
     preferredMoods: ['chill', 'sad', 'lofi'],
     queries: [
-      { query: 'night drive romantic hindi slow songs arijit shreya official video', language: 'Hindi', genre: 'Night Romantic' },
-      { query: 'night peaceful bangla romantic nostalgic songs official video', language: 'Bengali', genre: 'Night Bangla' },
-      { query: 'late evening night drive english r&b slow jam songs official video', language: 'English', genre: 'Night R&B' },
-      { query: 'night soulful punjabi urdu ghazal romantic songs official video', language: 'Punjabi', genre: 'Night Soul' },
-      { query: 'soothing bollywood retro classic night songs official video', language: 'Hindi', genre: 'Night Classics' },
+      { query: 'night drive romantic new hindi slow songs 2024 2025 official video', language: 'Hindi', genre: 'Night Romantic' },
+      { query: 'night peaceful new bangla romantic indie songs 2024 2025 official', language: 'Bengali', genre: 'Night Bangla' },
+      { query: 'late evening night drive new english r&b slow jam songs 2025 official', language: 'English', genre: 'Night R&B' },
+      { query: 'night soulful new punjabi urdu indie romantic songs 2024 2025 official', language: 'Punjabi', genre: 'Night Soul' },
+      { query: 'hindi slowed reverb lofi romantic new version songs 2024 2025', language: 'Hindi', genre: 'Night Lo-Fi' },
     ],
   },
   late_night: {
@@ -157,11 +157,11 @@ const TIME_OF_DAY_PROFILES: Record<TimeOfDaySlot, TimeOfDayProfile> = {
     reasonPrefix: 'Late Night Mix · Midnight lo-fi & quiet ballads',
     preferredMoods: ['lofi', 'sad', 'chill'],
     queries: [
-      { query: 'midnight hindi lofi slow reverb peaceful sleep songs official', language: 'Hindi', genre: 'Midnight Lo-Fi' },
-      { query: 'late night bengali melancholic acoustic quiet songs official', language: 'Bengali', genre: 'Midnight Bangla' },
-      { query: 'midnight chill ambient english dream pop acoustic songs official video', language: 'English', genre: 'Midnight Ambient' },
-      { query: 'late night emotional bollywood unplugged ballads official video', language: 'Hindi', genre: 'Midnight Ballads' },
-      { query: 'quiet midnight piano acoustic lo-fi chill beats music', language: 'English', genre: 'Midnight Chill' },
+      { query: 'midnight hindi lofi slow reverb new version songs 2024 2025', language: 'Hindi', genre: 'Midnight Lo-Fi' },
+      { query: 'late night new bengali acoustic quiet songs 2024 2025 official', language: 'Bengali', genre: 'Midnight Bangla' },
+      { query: 'midnight chill ambient new english dream pop songs 2025 official', language: 'English', genre: 'Midnight Ambient' },
+      { query: 'late night emotional bollywood unplugged new version songs 2024 2025', language: 'Hindi', genre: 'Midnight Ballads' },
+      { query: 'quiet midnight piano acoustic lo-fi chill beats 2025 music', language: 'English', genre: 'Midnight Chill' },
     ],
   },
 };
@@ -504,7 +504,7 @@ function parseDurationToSeconds(duration?: string): number {
 }
 
 const LONG_FORM_MIX_REGEX =
-  /\b(30\s*min|45\s*min|60\s*min|1\s*hour|2\s*hour|3\s*hour|nonstop|non-stop|jukebox|full\s*album|mashup\s*mix|lofi\s*mix|lo-fi\s*hip\s*hop\s*mix|study\s*session|study\s*mix|sleep\s*music|audio\s*mix|mega\s*mix|continuous\s*mix|playlist\s*mix)\b/i;
+  /\b(30\s*min(?:ute)?s?|45\s*min(?:ute)?s?|60\s*min(?:ute)?s?|1\s*hour|2\s*hour|3\s*hour|nonstop|non-stop|jukebox|full\s*album|mashup\s*mix|lofi\s*mix(?:tape)?|lo-fi\s*hip\s*hop\s*mix|study\s*session|study\s*mix|sleep\s*music|audio\s*mix|mega\s*mix|continuous\s*mix|playlist\s*mix)\b/i;
 
 /**
  * Returns true if a track is a 30+ minute audio mix or long-form compilation.
@@ -514,6 +514,29 @@ function isLongFormAudioMix(track: Track): boolean {
   const secs = parseDurationToSeconds(track.duration);
   if (secs >= 1800) return true;
   if (LONG_FORM_MIX_REGEX.test(track.title)) return true;
+  return false;
+}
+
+const NEW_VERSION_REGEX =
+  /\b(lofi|lo-fi|lo\s*fi|slowed|reverb|remix|reprise|recreated|reboot|revamp|unplugged|acoustic|cover|new\s*version|modern\s*version|reimagined|phonk|flip|mashup|edm|chill\s*version|coke\s*studio|drill|trap|2\.0|2022|2023|2024|2025|2026)\b/i;
+
+const OLD_VINTAGE_REGEX =
+  /\b(194\d|195\d|196\d|197\d|198\d|199\d|200[0-9]|50s|60s|70s|80s|90s|retro|evergreen|golden\s*era|golden\s*retro|old\s*hindi|old\s*bollywood|purane|old\s*is\s*gold|classic\s*retro|vintage|kishore\s*kumar|mukesh|lata\s*mangeshkar|mohammed\s*rafi|mohd\.?\s*rafi|asha\s*bhosle|manna\s*dey|hemanta|hemant\s*kumar|kumar\s*sanu|alka\s*yagnik|udit\s*narayan|jagjit\s*singh|r\.?d\.?\s*burman|s\.?d\.?\s*burman|geeta\s*dutt|talat\s*mahmood|mahendra\s*kapoor|anuradha\s*paudwal|kavita\s*krishnamurthy|saregama|shemaroo\s*filmi\s*gaane|ultra\s*bollywood|gaane\s*sune\s*ansune|goldmines\s*gaane|rajshri|mark\s*bernes|wham!)\b/i;
+
+/**
+ * Keeps the Home Feed fresh & modern:
+ * - Blocks un-remixed vintage/old original recordings (50s–2000s classics, pre-2018 uploads, retro originals).
+ * - ALLOWS older songs ONLY if they are a NEW version (Lo-Fi, Slowed + Reverb, Remix, Unplugged, Cover, Recreated, 2022–2026).
+ */
+function isUnremixedOldTrack(track: Track): boolean {
+  const hay = `${track.title || ''} ${track.artist || ''} ${track.genre || ''}`;
+  if (NEW_VERSION_REGEX.test(hay)) return false;
+  if (track.mood === 'retro') return true;
+  if (OLD_VINTAGE_REGEX.test(hay)) return true;
+  if (track.publishedAt) {
+    const yr = new Date(track.publishedAt).getFullYear();
+    if (Number.isFinite(yr) && yr > 1900 && yr < 2018) return true;
+  }
   return false;
 }
 
@@ -1198,15 +1221,19 @@ async function startServer() {
       return hit.track;
     }
     try {
-      const resData = await fetchQueryTracks(seedItem.query, 4);
-      const valid = resData.tracks.find((t) => !isLongFormAudioMix(t));
+      const resData = await fetchQueryTracks(seedItem.query, 6);
+      const valid =
+        resData.tracks.find((t) => !isLongFormAudioMix(t) && !isUnremixedOldTrack(t)) ||
+        resData.tracks.find((t) => !isLongFormAudioMix(t) && NEW_VERSION_REGEX.test(`${t.title} ${t.artist}`));
       if (valid) {
         const enriched: Track = {
           ...valid,
           mood: valid.mood || seedItem.fallback.mood,
           genre: seedItem.fallback.genre || valid.genre,
           language: seedItem.fallback.language || valid.language,
-          matchReason: 'Trending Reel · Viral Status Full Track',
+          matchReason: NEW_VERSION_REGEX.test(`${valid.title} ${valid.artist}`)
+            ? 'Trending Reel · New Version Full Track'
+            : 'Trending Reel · Viral Status Full Track',
         };
         viralReelTrackCache.set(cacheKey, {
           track: enriched,
@@ -1242,7 +1269,7 @@ async function startServer() {
     const out: Track[] = [];
     const seen = new Set<string>(excludeSet);
     const pushIfFresh = (t: Track) => {
-      if (isLongFormAudioMix(t)) return;
+      if (isLongFormAudioMix(t) || isUnremixedOldTrack(t)) return;
       if (seen.has(t.videoId)) return;
       seen.add(t.videoId);
       out.push(t);
@@ -1733,9 +1760,15 @@ async function startServer() {
       const targetViralCount = Math.max(1, Math.round(limit * 0.8));
       const viralReelPool = await buildViralReelTracks(seed, Math.max(targetViralCount + 4, 12), excludeSet);
 
-      const nonMixPersonalized = personalizedQueue.filter((t) => !isLongFormAudioMix(t));
-      const nonMixTod = timeOfDayQueue.filter((t) => !isLongFormAudioMix(t));
-      const nonMixDiscovery = discoveryQueue.filter((t) => !isLongFormAudioMix(t));
+      const nonMixPersonalized = personalizedQueue.filter(
+        (t) => !isLongFormAudioMix(t) && !isUnremixedOldTrack(t)
+      );
+      const nonMixTod = timeOfDayQueue.filter(
+        (t) => !isLongFormAudioMix(t) && !isUnremixedOldTrack(t)
+      );
+      const nonMixDiscovery = discoveryQueue.filter(
+        (t) => !isLongFormAudioMix(t) && !isUnremixedOldTrack(t)
+      );
       const companionPool: Track[] = [];
       const compSeen = new Set<string>();
       for (const item of [...nonMixPersonalized, ...nonMixTod, ...nonMixDiscovery]) {
@@ -1763,7 +1796,12 @@ async function startServer() {
         } else if (vIdx < viralReelPool.length) {
           picked = viralReelPool[vIdx++];
         }
-        if (picked && !isLongFormAudioMix(picked) && !mergedMap.has(picked.videoId)) {
+        if (
+          picked &&
+          !isLongFormAudioMix(picked) &&
+          !isUnremixedOldTrack(picked) &&
+          !mergedMap.has(picked.videoId)
+        ) {
           mergedMap.set(picked.videoId, picked);
         }
         slot++;
@@ -1772,7 +1810,7 @@ async function startServer() {
 
       if (mergedMap.size < limit) {
         const safeFallbackPool = [...VIRAL_REEL_TRACKS, ...CURATED_TRACKS].filter(
-          (t) => !isLongFormAudioMix(t)
+          (t) => !isLongFormAudioMix(t) && !isUnremixedOldTrack(t)
         );
         for (const t of seededShuffle(safeFallbackPool, `${seed}-fallback`)) {
           if (!excludeSet.has(t.videoId) && !mergedMap.has(t.videoId)) {
@@ -3148,6 +3186,424 @@ async function startServer() {
     }
     return null;
   }
+
+  /* ==================== True Background Native Audio Handoff (Strict Exact-Song Verification) ==================== */
+  const bgAudioCache = new Map<
+    string,
+    { url: string; isFullTrack: boolean; durationSec?: number; matchedTitle?: string; expiresAt: number } | { none: true; expiresAt: number }
+  >();
+
+  const BG_TITLE_STOPWORDS = new Set([
+    'the', 'a', 'an', 'of', 'in', 'on', 'at', 'to', 'for', 'and', 'with', 'by', 'from',
+    'song', 'full', 'official', 'video', 'audio', 'lyric', 'lyrics', 'lyrical', 'music',
+    'hd', '4k', '8k', 'new', 'latest', 'trending', 'viral', 'status', 'reel', 'reels',
+    'whatsapp', 'instagram', 'short', 'shorts', 'feat', 'ft', 'featuring', 'prod',
+    'version', 'original', 'track', 'film', 'movie', 'ost', 'soundtrack', 'theme',
+  ]);
+
+  const BG_GENERIC_LABELS = new Set([
+    't-series', 'tseries', 'zee music', 'zee music company', 'sony music', 'sony music india',
+    'saregama', 'saregama music', 'tips', 'tips official', 'speed records', 'yrf', 'yrf music',
+    'desimusicfactory', 'desi music factory', 'white hill music', 'times music', 'eros now',
+    'svf', 'svf music', 'shemaroo', 'venus', 'youtube', 'various artists', 'reco pro', 'topic',
+    'unknown artist', 'official', 'vevo',
+  ]);
+
+  const BG_VARIANT_KEYWORDS = [
+    'remix', 'slowed', 'reverb', 'lofi', 'lo-fi', 'karaoke', 'instrumental', 'cover',
+    'mashup', 'nightcore', '8d', 'unplugged', 'live', 'ringtone', 'acoustic', 'dj',
+    'tribute', 'female', 'male', 'sad version', 'reprise', 'sped up', 'speed up', 'phonk',
+  ];
+
+  function normalizeSongTitleForStrictMatch(raw: string): string {
+    return raw
+      .replace(/&quot;/gi, ' ')
+      .replace(/&amp;/gi, ' ')
+      .replace(/&#0?39;/gi, ' ')
+      .replace(/\[[^\]]*\]/g, ' ')
+      .replace(/\([^)]*\)/g, ' ')
+      .replace(/\|.*$/g, ' ')
+      .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function extractSignificantTokens(normalized: string): string[] {
+    return normalized
+      .split(' ')
+      .map((w) => w.trim())
+      .filter((w) => w.length >= 2 && !BG_TITLE_STOPWORDS.has(w));
+  }
+
+  function extractVariantFlags(raw: string): Set<string> {
+    const low = raw.toLowerCase();
+    const flags = new Set<string>();
+    for (const kw of BG_VARIANT_KEYWORDS) {
+      if (new RegExp(`\\b${kw.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}\\b`, 'i').test(low)) {
+        flags.add(kw);
+      }
+    }
+    return flags;
+  }
+
+  async function resolveBackgroundAudioStream(
+    videoId: string,
+    title: string,
+    artist: string,
+    expectedDurationSec?: number
+  ): Promise<{ url: string; isFullTrack: boolean; durationSec?: number; matchedTitle?: string } | null> {
+    const durBucket = expectedDurationSec && expectedDurationSec > 0 ? Math.round(expectedDurationSec / 10) * 10 : 0;
+    const cacheKey = `${videoId || ''}::${title.toLowerCase().trim()}::${artist.toLowerCase().trim()}::${durBucket}`;
+    const cached = bgAudioCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      if ('none' in cached) return null;
+      return {
+        url: cached.url,
+        isFullTrack: cached.isFullTrack,
+        durationSec: cached.durationSec,
+        matchedTitle: cached.matchedTitle,
+      };
+    }
+
+    const { full, titleOnly } = cleanSongSearchQuery(title, artist);
+    const normWanted = normalizeSongTitleForStrictMatch(titleOnly || title);
+    const wantedTokens = extractSignificantTokens(normWanted);
+    if (wantedTokens.length === 0) {
+      bgAudioCache.set(cacheKey, { none: true, expiresAt: Date.now() + 10 * 60 * 1000 });
+      return null;
+    }
+
+    const wantedVariants = extractVariantFlags(title);
+    const primaryArtistRaw = (artist || '')
+      .replace(/\s*-\s*topic$/i, '')
+      .split(/[,&|/]/)[0]
+      .trim()
+      .toLowerCase();
+    const hasSpecificArtist =
+      primaryArtistRaw.length >= 3 &&
+      !BG_GENERIC_LABELS.has(primaryArtistRaw) &&
+      !Array.from(BG_GENERIC_LABELS).some((lbl) => primaryArtistRaw.includes(lbl));
+    const wantedArtistTokens = hasSpecificArtist
+      ? extractSignificantTokens(normalizeSongTitleForStrictMatch(primaryArtistRaw))
+      : [];
+
+    // Also handle "Artist - Song Title" format commonly seen on YouTube
+    const dashParts = title.split(/\s+[-–—]\s+/);
+    const altTitleFromDash =
+      dashParts.length >= 2 ? normalizeSongTitleForStrictMatch(dashParts[1]) : '';
+    const altTitleTokens = altTitleFromDash ? extractSignificantTokens(altTitleFromDash) : [];
+
+    const terms = Array.from(new Set([full, titleOnly, altTitleFromDash])).filter((t) => t.length >= 2);
+
+    let resolved: { url: string; isFullTrack: boolean; durationSec?: number; matchedTitle?: string } | null = null;
+
+    for (const term of terms) {
+      try {
+        const searchUrl = `https://www.jiosaavn.com/api.php?__call=search.getResults&q=${encodeURIComponent(
+          term
+        )}&_format=json&_marker=0&api_version=4&ctx=web6dot0&n=10`;
+        const searchRes = await fetch(searchUrl, {
+          headers: { 'User-Agent': 'Mozilla/5.0' },
+          signal: AbortSignal.timeout(5500),
+        });
+        if (!searchRes.ok) continue;
+        const searchJson = (await searchRes.json()) as {
+          results?: Array<{
+            title?: string;
+            subtitle?: string;
+            more_info?: {
+              encrypted_media_url?: string;
+              duration?: string | number;
+              artistMap?: { primary_artists?: Array<{ name?: string }> };
+            };
+          }>;
+        };
+
+        const rawCandidates = (searchJson.results || []).filter(
+          (r) => typeof r.more_info?.encrypted_media_url === 'string' && r.more_info.encrypted_media_url.length > 8
+        );
+        if (rawCandidates.length === 0) continue;
+
+        type ScoredCandidate = {
+          item: (typeof rawCandidates)[number];
+          score: number;
+          durSec: number;
+          cleanTitle: string;
+        };
+
+        const verifiedCandidates: ScoredCandidate[] = [];
+
+        for (const r of rawCandidates) {
+          const rawCandTitle = (r.title || '').replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim();
+          const normCand = normalizeSongTitleForStrictMatch(rawCandTitle);
+          const candTokens = extractSignificantTokens(normCand);
+          if (candTokens.length === 0) continue;
+
+          // Reject unwanted variants (remix, slowed, cover, karaoke, phonk mismatch, etc.)
+          const candVariants = extractVariantFlags(`${rawCandTitle} ${r.subtitle || ''}`);
+          let variantConflict = false;
+          for (const v of candVariants) {
+            if (!wantedVariants.has(v)) {
+              variantConflict = true;
+              break;
+            }
+          }
+          for (const v of wantedVariants) {
+            if (!candVariants.has(v)) {
+              variantConflict = true;
+              break;
+            }
+          }
+          if (variantConflict) continue;
+
+          // Duration verification: reject clips (< 45s) or songs whose length diverges strongly from YouTube track
+          const durSec = Number(r.more_info?.duration || 0);
+          if (!Number.isFinite(durSec) || durSec < 45 || durSec > 1200) continue;
+          if (
+            expectedDurationSec &&
+            expectedDurationSec >= 45 &&
+            Math.abs(durSec - expectedDurationSec) > 40
+          ) {
+            continue;
+          }
+
+          // Compute strict bidirectional token overlap against both primary and dash-split titles
+          const evalOverlap = (targetNorm: string, targetToks: string[]) => {
+            if (targetToks.length === 0) return { exact: false, fwd: 0, bwd: 0 };
+            const exact = normCand === targetNorm;
+            const candSet = new Set(candTokens);
+            const targetSet = new Set(targetToks);
+            let matchedTarget = 0;
+            for (const tok of targetSet) {
+              if (candSet.has(tok)) matchedTarget++;
+            }
+            let matchedCand = 0;
+            for (const tok of candSet) {
+              if (targetSet.has(tok)) matchedCand++;
+            }
+            return {
+              exact,
+              fwd: matchedTarget / targetSet.size,
+              bwd: matchedCand / candSet.size,
+            };
+          };
+
+          const primaryMatch = evalOverlap(normWanted, wantedTokens);
+          const altMatch =
+            altTitleTokens.length >= 2 ? evalOverlap(altTitleFromDash, altTitleTokens) : { exact: false, fwd: 0, bwd: 0 };
+          const bestMatch =
+            (altMatch.exact ? 2 : altMatch.fwd + altMatch.bwd) >
+            (primaryMatch.exact ? 2 : primaryMatch.fwd + primaryMatch.bwd)
+              ? altMatch
+              : primaryMatch;
+
+          // HARD REQUIREMENT: Must either be an exact normalized title match OR high bidirectional token overlap!
+          // Prevents a single shared word (e.g. "Dil", "Ishq", "Love") from ever playing a different song.
+          const passesTitleGate =
+            bestMatch.exact ||
+            (bestMatch.fwd >= 0.8 && bestMatch.bwd >= 0.7) ||
+            (wantedTokens.length === 1 && normCand === wantedTokens[0]);
+
+          if (!passesTitleGate) continue;
+
+          // Artist verification
+          const sub = (r.subtitle || '').toLowerCase();
+          const primaryArtists = (r.more_info?.artistMap?.primary_artists || [])
+            .map((p) => (p.name || '').toLowerCase())
+            .join(' ');
+          const artistBlob = normalizeSongTitleForStrictMatch(`${sub} ${primaryArtists}`);
+          let artistMatched = false;
+          if (wantedArtistTokens.length > 0) {
+            artistMatched = wantedArtistTokens.some((tok) => artistBlob.includes(tok));
+            // For short 1-word titles (like "Paro", "Barsaat", "Insane"), REQUIRE artist match if artist is known
+            if (wantedTokens.length <= 1 && !artistMatched) {
+              continue;
+            }
+          }
+
+          let score = bestMatch.exact ? 100 : Math.round((bestMatch.fwd * 50 + bestMatch.bwd * 40));
+          if (artistMatched) score += 30;
+          if (expectedDurationSec && expectedDurationSec >= 45) {
+            const diff = Math.abs(durSec - expectedDurationSec);
+            if (diff <= 10) score += 20;
+            else if (diff <= 20) score += 10;
+          }
+
+          verifiedCandidates.push({
+            item: r,
+            score,
+            durSec,
+            cleanTitle: rawCandTitle,
+          });
+        }
+
+        if (verifiedCandidates.length === 0) continue;
+        verifiedCandidates.sort((a, b) => b.score - a.score);
+
+        const best = verifiedCandidates[0];
+        if (!best || best.score < 75 || !best.item.more_info?.encrypted_media_url) continue;
+
+        const authUrl = `https://www.jiosaavn.com/api.php?__call=song.generateAuthToken&url=${encodeURIComponent(
+          best.item.more_info.encrypted_media_url
+        )}&bitrate=160&api_version=4&_format=json&ctx=web6dot0&_marker=0`;
+        const authRes = await fetch(authUrl, {
+          headers: { 'User-Agent': 'Mozilla/5.0' },
+          signal: AbortSignal.timeout(5500),
+        });
+        if (!authRes.ok) continue;
+        const authJson = (await authRes.json()) as { auth_url?: string };
+        if (!authJson.auth_url) continue;
+
+        const cleanBase = authJson.auth_url
+          .replace(/^https:\/\/web\.saavncdn\.com\//i, 'https://aac.saavncdn.com/')
+          .split('?')[0];
+        let parsedBase: URL;
+        try {
+          parsedBase = new URL(cleanBase);
+        } catch {
+          continue;
+        }
+        if (parsedBase.protocol !== 'https:' || parsedBase.hostname.toLowerCase() !== 'aac.saavncdn.com') {
+          continue;
+        }
+
+        const variantUrls = Array.from(
+          new Set([
+            cleanBase.replace(/_(96|320)\.mp4$/i, '_160.mp4'),
+            cleanBase.replace(/_(96|160)\.mp4$/i, '_320.mp4'),
+            cleanBase,
+          ])
+        );
+
+        for (const candidateUrl of variantUrls) {
+          try {
+            const probe = await fetch(candidateUrl, {
+              headers: { 'User-Agent': 'Mozilla/5.0', Range: 'bytes=0-1023' },
+              signal: AbortSignal.timeout(4500),
+            });
+            if (probe.ok || probe.status === 206) {
+              resolved = {
+                url: candidateUrl,
+                durationSec: best.durSec,
+                isFullTrack: true,
+                matchedTitle: best.cleanTitle,
+              };
+              break;
+            }
+          } catch {
+            // try next bitrate
+          }
+        }
+        if (resolved) break;
+      } catch {
+        // try next search term
+      }
+    }
+
+    // NEVER fall back to loose 30-second iTunes/Deezer previews for background handoff—
+    // better to keep the exact YouTube track than risk playing a different song!
+    if (bgAudioCache.size > 400) {
+      const firstKey = bgAudioCache.keys().next().value;
+      if (firstKey) bgAudioCache.delete(firstKey);
+    }
+    if (resolved) {
+      bgAudioCache.set(cacheKey, { ...resolved, expiresAt: Date.now() + 30 * 60 * 1000 });
+    } else {
+      bgAudioCache.set(cacheKey, { none: true, expiresAt: Date.now() + 10 * 60 * 1000 });
+    }
+    return resolved;
+  }
+
+  app.get('/api/audio/background-meta', async (req, res) => {
+    const videoId = sanitizeText(req.query.videoId, 64);
+    const title = sanitizeText(req.query.title, 140);
+    const artist = sanitizeText(req.query.artist, 100);
+    const rawDuration = typeof req.query.duration === 'string' ? req.query.duration : '';
+    const expectedDurationSec = parseDurationToSeconds(rawDuration) ?? undefined;
+    if (!title) {
+      res.json({ available: false });
+      return;
+    }
+    try {
+      const resolved = await resolveBackgroundAudioStream(videoId, title, artist, expectedDurationSec);
+      if (!resolved) {
+        res.json({ available: false });
+        return;
+      }
+      const params = new URLSearchParams({
+        videoId: videoId || '',
+        title,
+        artist,
+        ...(expectedDurationSec ? { duration: String(Math.round(expectedDurationSec)) } : {}),
+      });
+      res.json({
+        available: true,
+        streamUrl: `/api/audio/background-stream?${params.toString()}`,
+        isFullTrack: resolved.isFullTrack,
+        durationSec: resolved.durationSec,
+        matchedTitle: resolved.matchedTitle,
+      });
+    } catch {
+      res.json({ available: false });
+    }
+  });
+
+  app.get('/api/audio/background-stream', async (req, res) => {
+    const videoId = sanitizeText(req.query.videoId, 64);
+    const title = sanitizeText(req.query.title, 140);
+    const artist = sanitizeText(req.query.artist, 100);
+    const rawDuration = typeof req.query.duration === 'string' ? req.query.duration : '';
+    const expectedDurationSec = parseDurationToSeconds(rawDuration) ?? undefined;
+    if (!title) {
+      res.status(400).json({ error: 'Missing track title' });
+      return;
+    }
+    try {
+      const resolved = await resolveBackgroundAudioStream(videoId, title, artist, expectedDurationSec);
+      if (!resolved) {
+        res.status(404).json({ error: 'Verified background audio stream unavailable' });
+        return;
+      }
+      const rangeHeader = typeof req.headers.range === 'string' ? req.headers.range : undefined;
+      const upstreamHeaders: Record<string, string> = {
+        'User-Agent': 'Mozilla/5.0',
+      };
+      if (rangeHeader) {
+        upstreamHeaders.Range = rangeHeader;
+      }
+      const upstream = await fetch(resolved.url, {
+        headers: upstreamHeaders,
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!upstream.ok && upstream.status !== 206) {
+        res.status(502).json({ error: 'Upstream background audio error' });
+        return;
+      }
+
+      const rawType = (upstream.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+      const contentType =
+        !rawType || rawType === 'audio/x-m4a' || rawType === 'audio/m4a' || rawType === 'audio/aac'
+          ? 'audio/mp4'
+          : rawType;
+
+      res.status(upstream.status);
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Accept-Ranges', upstream.headers.get('accept-ranges') || 'bytes');
+      const contentRange = upstream.headers.get('content-range');
+      if (contentRange) res.setHeader('Content-Range', contentRange);
+      const contentLength = upstream.headers.get('content-length');
+      if (contentLength) res.setHeader('Content-Length', contentLength);
+      res.setHeader('Cache-Control', 'public, max-age=1800');
+
+      const arrayBuf = await upstream.arrayBuffer();
+      res.send(Buffer.from(arrayBuf));
+    } catch {
+      if (!res.headersSent) {
+        res.status(502).json({ error: 'Failed to stream background audio' });
+      }
+    }
+  });
 
   app.get('/api/offline/audio', async (req, res) => {
     const videoId = sanitizeText(req.query.videoId, 64);

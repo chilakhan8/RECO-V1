@@ -997,7 +997,12 @@ export interface YTPlayerInstance {
   getCurrentTime: () => number;
   getDuration: () => number;
   seekTo: (seconds: number, allowSeekAhead: boolean) => void;
-  loadVideoById?: (videoId: string) => void;
+  loadVideoById?: (
+    videoIdOrOptions: string | { videoId: string; startSeconds?: number; suggestedQuality?: string }
+  ) => void;
+  cueVideoById?: (
+    videoIdOrOptions: string | { videoId: string; startSeconds?: number; suggestedQuality?: string }
+  ) => void;
   getPlayerState: () => number;
   destroy: () => void;
 }
@@ -1340,6 +1345,26 @@ export function joinAdminRoomApi(roomId: string): Promise<{ room: LiveRoomState 
     method: 'POST',
   });
 }
+
+export function fetchBackgroundAudioMetaApi(
+  videoId: string,
+  title: string,
+  artist: string,
+  duration?: string | number
+): Promise<{
+  available: boolean;
+  streamUrl?: string;
+  isFullTrack?: boolean;
+  durationSec?: number;
+  matchedTitle?: string;
+}> {
+  const params = new URLSearchParams({ videoId, title, artist });
+  if (duration !== undefined && duration !== '' && Number(duration) !== 0) {
+    params.set('duration', String(duration));
+  }
+  return requestJson(`/api/audio/background-meta?${params.toString()}`);
+}
+
 
 
 
